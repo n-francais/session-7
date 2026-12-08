@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Session 7</title>
-<meta name="claude:search" content="Session 7 est un court jeu d'horreur textuel dans le navigateur. Le joueur tape des commandes dans un terminal vert à l'ancienne, lit les journaux de six utilisateurs disparus et cherche les trois mots qui ferment la session, pendant qu'une jauge de synchronisation monte. Le terminal réagit à ce que le navigateur sait du joueur : heure, fuseau, écran, onglets, hésitations. Rien n'est envoyé. Deux fins.">
+<meta name="claude:search" content="Session 7 est un jeu d'horreur et d'enquête textuel dans le navigateur. Le joueur enquête sur six disparitions liées à un logiciel, NOCTIS, en lançant le système depuis un vieux terminal vert : un journal de bord par jour, six jours, un résumé chaque soir, puis un jour 7. Le terminal réagit à ce que le navigateur sait du joueur (heure, ville, écran, hésitations, onglets) sans rien envoyer. Deux fins.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Karla:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Special+Elite&family=Karla:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: froid, intime, observateur ; la machine parle peu et sait trop.
-   IDEA: un vieux moniteur à phosphore vert, seul dans le noir, qui te regarde.
-   PICTURE: l'écran CRT occupe toute la scène, avec sa jauge de synchronisation.
-   COLOUR and TYPE: nuit #050607, phosphore #8dffb0, rouge #ff3b3b ; VT323 + Karla.
-   LAYOUT: un seul objet centré ; plein écran sur mobile. */
-:root{color-scheme:dark;--bg:#050607;--ink:#d9d4c7;--dim:#7d7a70;--ph:#8dffb0;--red:#ff3b3b}
+/* VOICE: froid, méthodique, puis intime ; une enquête qui se retourne contre l'enquêteur.
+   IDEA: un bureau des pièces à conviction la nuit : dossiers kraft, et l'ordinateur d'une victime.
+   PICTURE: le moniteur CRT vert occupe la scène ; dossiers kraft et vue à la première personne autour.
+   COLOUR and TYPE: nuit #050607, phosphore #8dffb0, rouge #ff3b3b, kraft #c9b58a ; VT323 + Special Elite + Karla.
+   LAYOUT: un seul objet centré, des écrans plein cadre entre les jours ; empilé sur mobile. */
+:root{color-scheme:dark;--bg:#050607;--ink:#d9d4c7;--dim:#7d7a70;--ph:#8dffb0;--red:#ff3b3b;--kraft:#c9b58a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(900px 600px at 50% 30%,#0e1a12,var(--bg) 70%);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
@@ -25,21 +25,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ph);outline-off
 .tg button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #2b2e36;background:#101218;color:var(--ink);font-size:14px}
 .tg button[aria-pressed=false]{color:var(--dim);text-decoration:line-through}
 .crt{background:linear-gradient(#2a2b27,#161714);border-radius:24px;padding:clamp(10px,2.4vw,28px);box-shadow:0 40px 80px #000c,inset 0 1px 0 #ffffff14}
-.scr{position:relative;height:clamp(440px,74vh,720px);border-radius:18px/26px;background:radial-gradient(120% 100% at 50% 50%,#062012,#020a05 75%);overflow:hidden;box-shadow:inset 0 0 70px #000,inset 0 0 8px #8dffb033;display:flex;flex-direction:column}
+.scr{position:relative;height:clamp(460px,76vh,740px);border-radius:18px/26px;background:radial-gradient(120% 100% at 50% 50%,#062012,#020a05 75%);overflow:hidden;box-shadow:inset 0 0 70px #000,inset 0 0 8px #8dffb033;display:flex;flex-direction:column}
 .scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0006 2px 3px);mix-blend-mode:multiply}
 .scr.hit{animation:hit .5s steps(2) 2}
-.scr.red{background:radial-gradient(120% 100% at 50% 50%,#2a0606,#0a0202 75%)}
 @keyframes hit{50%{filter:hue-rotate(-110deg) brightness(1.7);transform:translateX(4px)}}
-.sync{display:flex;align-items:center;gap:10px;padding:10px 18px 0;font:18px VT323,monospace;color:#5fc77f}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 18px 0;font:18px VT323,monospace;color:#5fc77f}
+#day{color:var(--ph);font-size:22px;white-space:nowrap}
+.sync{flex:1;display:flex;align-items:center;gap:8px;min-width:200px}
 .sync .bar{flex:1;height:8px;border:1px solid #5fc77f88;border-radius:2px;overflow:hidden}
 .sync i{display:block;height:100%;width:0;background:var(--ph);box-shadow:0 0 8px var(--ph);transition:width .6s}
-.sync.hot{color:var(--red)}.sync.hot i{background:var(--red);box-shadow:0 0 8px var(--red)}
-#out{flex:1;overflow-y:auto;padding:12px 18px 4px;font:21px/1.25 VT323,monospace;color:var(--ph);text-shadow:0 0 6px #8dffb099;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:#8dffb055 #0000}
+.hud.hot .sync{color:var(--red)}.hud.hot .sync i{background:var(--red);box-shadow:0 0 8px var(--red)}
+#obj{width:100%;color:#c9ffd9;opacity:.85;font-size:18px}
+#obj.ok{color:#5fc77f;text-decoration:line-through}
+#out{flex:1;overflow-y:auto;padding:10px 18px 4px;font:21px/1.25 VT323,monospace;color:var(--ph);text-shadow:0 0 6px #8dffb099;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:#8dffb055 #0000}
 #out ::selection{background:var(--ph);color:#02120a;text-shadow:none}
 #out .me{color:#c9ffd9;opacity:.75}
 #out .sys{color:#5fc77f}
 #out .gh{color:#ff6a5f;text-shadow:0 0 8px #ff3b3bbb}
 #out .big{font-size:32px}
+#out .clue{color:#ffe08a;text-shadow:0 0 8px #ffb34788}
 #out .hid{color:#03110a;text-shadow:none}
 #out .hid::selection{background:var(--red);color:#fff}
 #f{display:flex;gap:8px;align-items:center;padding:6px 18px 14px;font:21px VT323,monospace;color:var(--ph)}
@@ -47,223 +51,329 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ph);outline-off
 #f:focus-within{background:#8dffb00d}
 .lbl{display:flex;justify-content:space-between;margin-top:10px;color:#6d6c64;font:16px VT323,monospace}
 .led{width:9px;height:9px;border-radius:50%;background:#2c3;box-shadow:0 0 8px #2c3;display:inline-block;margin-right:6px}
-.led.r{background:var(--red);box-shadow:0 0 8px var(--red)}
-.ov{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:#030404f2;overflow-y:auto}
+.ov{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px 18px;background:#030404;overflow-y:auto}
 .ov[hidden]{display:none}
-.card{max-width:620px;text-align:center}
+.ov.black{background:#000}
+.card{max-width:640px;width:100%;text-align:center}
+.card.wide{max-width:1000px}
 .card h2{font:400 clamp(44px,9vw,72px)/1 VT323,monospace;margin:0 0 12px;color:var(--ph);text-shadow:0 0 14px #8dffb088}
 .card.bad h2{color:var(--red);text-shadow:0 0 14px var(--red)}
 .card p{margin:0 0 14px}.card .meta{color:var(--dim);font-size:14px}
-.card ul{text-align:left;font:19px/1.35 VT323,monospace;color:#c9ffd9;background:#0a120d;border-radius:12px;padding:14px 18px 14px 34px;margin:0 0 14px}
-.go{min-height:48px;padding:0 26px;border-radius:24px;border:1px solid var(--ph);background:#0b1f12;color:var(--ph);font:22px VT323,monospace;margin-top:6px}
-@media(max-width:600px){#out,#f,#cmd{font-size:19px}.scr{height:72vh}}
-@media(prefers-reduced-motion:reduce){.scr.hit{animation:none}}
+.card label{display:block;margin:16px 0 6px;color:var(--dim)}
+.card input{width:min(100%,320px);min-height:48px;border-radius:12px;border:1px solid #3a3d45;background:#101218;color:var(--ink);font:24px VT323,monospace;text-align:center}
+.card ul{text-align:left;font:19px/1.4 VT323,monospace;color:#c9ffd9;background:#0a120d;border-radius:12px;padding:14px 18px 14px 34px;margin:0 0 14px}
+.go{min-height:48px;padding:0 26px;border-radius:24px;border:1px solid var(--ph);background:#0b1f12;color:var(--ph);font:22px VT323,monospace;margin:6px 4px 0}
+.go.alt{border-color:#3a3d45;color:var(--dim);background:#101218}
+.story{font:20px/1.5 'Special Elite',monospace;color:#e9e0cc;text-align:left;white-space:pre-wrap;min-height:1.5em}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin:18px 0;text-align:left}
+.file{position:relative;background:var(--kraft);color:#2b2218;border-radius:4px 14px 6px 6px;padding:16px 16px 14px;font:15px/1.45 'Special Elite',monospace;box-shadow:0 12px 30px #000a;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;animation:drop .5s ease-out backwards}
+.file .ph{width:64px;height:78px;background:#3a3127;color:#c9b58a;display:grid;place-items:center;font:34px VT323,monospace}
+.file b{display:block;font-size:18px;font-weight:400}
+.file .st{position:absolute;right:10px;top:8px;transform:rotate(8deg);border:2px solid #a3261c;color:#a3261c;padding:0 6px;font:16px VT323,monospace;letter-spacing:.06em}
+@keyframes drop{from{opacity:0;transform:translateY(12px)}}
+.scene{position:relative;width:100%;max-width:900px;margin:0 auto}
+.scene svg{width:100%;display:block}
+.scene .go{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);margin:0}
+.big7{font:400 clamp(72px,16vw,140px)/1 VT323,monospace;color:var(--red);text-shadow:0 0 20px var(--red);animation:fade 2.5s ease-in}
+.big7.g{color:var(--ph);text-shadow:0 0 20px var(--ph)}
+@keyframes fade{from{opacity:0}}
+.file.me{display:block;text-align:left;max-width:640px;margin:18px auto 0}
+.file.me .log{white-space:pre-wrap;margin-top:10px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;text-align:left;margin-bottom:10px}
+.sum>div{background:#0a120d;border-radius:12px;padding:14px 16px}
+.sum h4{margin:0 0 6px;font:400 20px VT323,monospace;color:#5fc77f}
+.sum .n{font:400 48px/1 VT323,monospace;color:var(--ph)}
+.sum .n.hot{color:var(--red)}
+.sum ul{background:none;padding:0 0 0 18px;margin:0;font-size:18px}
+@media(max-width:600px){#out,#f,#cmd{font-size:19px}.scr{height:74vh}.scene .go{font-size:18px;padding:0 14px}}
+@media(prefers-reduced-motion:reduce){.scr.hit,.file,.big7{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div><h1>Session 7</h1><p>Six personnes ont lancé ce terminal avant toi.</p></div>
+    <div><h1>Session 7</h1><p>Six disparitions. Un logiciel. Six jours.</p></div>
     <div class="tg"><button id="bSnd" aria-pressed="true">Son</button></div>
   </header>
   <section class="crt" aria-label="Terminal">
     <div class="scr" id="scr">
-      <div class="sync" id="sync" aria-hidden="true"><span>SYNCHRONISATION</span><span class="bar"><i id="sbar"></i></span><span id="spct">0 %</span></div>
+      <div class="hud" id="hud"><span id="day">JOUR 1 · 21:00</span><span class="sync"><span>SYNCHRONISATION</span><span class="bar"><i id="sbar"></i></span><span id="spct">0 %</span></span><span id="obj"></span></div>
       <div id="out" aria-live="polite"></div>
       <form id="f" autocomplete="off"><span>&gt;</span><input id="cmd" aria-label="Commande" spellcheck="false" autocapitalize="off" autocorrect="off" disabled></form>
     </div>
-    <div class="lbl"><span><i class="led" id="led"></i>NOCTIS-86 · session 7</span><span id="clk">--:--</span></div>
+    <div class="lbl"><span><i class="led"></i>NOCTIS · ordinateur d'Adrien Morel</span><span id="clk">--:--</span></div>
   </section>
 </div>
+
 <div class="ov" id="intro"><div class="card">
   <h2>Session 7</h2>
-  <p>Sur un vieux forum, un fichier : <b>noctis.img</b>, « ne pas lancer ». Six personnes l'ont lancé. Leurs sessions ne se sont jamais fermées. Tu vas l'ouvrir quand même.</p>
-  <p class="meta">Casque conseillé · 6 à 10 minutes · sons soudains · le jeu lit ce que ton navigateur sait de toi, rien n'est envoyé nulle part</p>
-  <button class="go" id="go">Lancer noctis.img</button>
+  <p>Six personnes ont disparu en trois mois. Sur leurs ordinateurs, le même logiciel : NOCTIS. Le dossier t'est confié.</p>
+  <label for="nm">Ton nom, pour le rapport</label>
+  <input id="nm" maxlength="18" autocomplete="off" placeholder="ton prénom">
+  <p class="meta" style="margin-top:14px">Casque conseillé · environ 12 minutes, en 6 jours · sons soudains · le jeu lit ce que ton navigateur sait de toi, rien n'est envoyé nulle part</p>
+  <button class="go" id="go">Ouvrir le dossier</button><button class="go alt" id="resume" hidden></button>
 </div></div>
+
+<div class="ov" id="brief" hidden><div class="card wide">
+  <p class="story" id="bstory"></p>
+  <div class="files" id="files"></div>
+  <button class="go" id="bgo" hidden>Aller au bureau des pièces à conviction</button>
+</div></div>
+
+<div class="ov black" id="scene" hidden><div class="card wide">
+  <p class="story" id="sstory" style="text-align:center"></p>
+  <div class="scene" id="sview" hidden>
+    <svg viewBox="0 0 800 480" role="img" aria-label="Vue à la première personne : un bureau sombre, un vieil ordinateur allumé">
+      <defs>
+        <radialGradient id="lg" cx=".12" cy=".05" r=".9"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".22"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gg" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#8dffb0" stop-opacity=".28"/><stop offset="1" stop-color="#8dffb0" stop-opacity="0"/></radialGradient>
+        <pattern id="kp" width="22" height="12" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="18" height="8" rx="2" fill="#34352e"/></pattern>
+      </defs>
+      <rect width="800" height="480" fill="#06070a"/><rect width="800" height="480" fill="url(#lg)"/>
+      <ellipse cx="400" cy="200" rx="360" ry="230" fill="url(#gg)"/>
+      <path d="M0 352 H800 V480 H0Z" fill="#17110c"/><path d="M0 352 H800" stroke="#3a2a1c" stroke-width="3"/>
+      <path d="M40 120 L110 40 L150 60" stroke="#2a2b27" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M130 50 l60 20 -20 40z" fill="#2a2b27"/>
+      <rect x="230" y="62" width="340" height="276" rx="24" fill="#2a2b27"/><rect x="230" y="62" width="340" height="6" rx="3" fill="#3a3b36"/>
+      <rect x="254" y="86" width="292" height="214" rx="16" fill="#03140a"/>
+      <g fill="#8dffb0" opacity=".55"><rect x="276" y="110" width="120" height="6"/><rect x="276" y="126" width="180" height="6"/><rect x="276" y="142" width="90" height="6"/><rect x="276" y="270" width="14" height="8"/></g>
+      <path d="M356 338 h88 l22 24 h-132z" fill="#1f201c"/>
+      <path d="M240 392 H560 L600 452 H200Z" fill="#24251f"/><path d="M252 398 H548 L582 446 H218Z" fill="url(#kp)"/>
+      <path d="M40 386 L210 374 L222 440 L52 452Z" fill="#c9b58a"/><path d="M40 386 L210 374 L212 384 L42 396Z" fill="#a8946a"/>
+      <text x="70" y="420" font-family="Special Elite,monospace" font-size="15" fill="#2b2218" transform="rotate(-4 70 420)">PIÈCE N°1 · MOREL A.</text>
+      <rect x="640" y="318" width="52" height="50" rx="6" fill="#4a241b"/><path d="M692 330 q22 4 0 26" stroke="#4a241b" stroke-width="7" fill="none"/>
+    </svg>
+    <button class="go" id="launch">Lancer NOCTIS</button>
+  </div>
+</div></div>
+
+<div class="ov" id="sum" hidden><div class="card wide" id="sumc"></div></div>
+<div class="ov black" id="d7" hidden><div class="card" id="d7c"></div></div>
 <div class="ov" id="end" hidden><div class="card" id="endc"></div></div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const out=$('out'),cmd=$('cmd');
-const S={stage:'boot',name:'',sync:0,over:false,t0:0,last:Date.now(),away:0,awayN:0,leaves:0,resizes:0,bs:0,keys:[],cmds:0,errs:0,said:{},autotype:false,mx:.5,my:.5,touch:false};
-let ls={};try{ls=JSON.parse(localStorage.getItem('s7')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('s7',JSON.stringify(ls))}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pad=n=>String(n).padStart(2,'0');
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const heure=()=>{const d=new Date();return d.getHours()+' h '+pad(d.getMinutes())};
+const DAY_MS=140000;
+let ls={};try{ls=JSON.parse(localStorage.getItem('s7')||'{}')}catch(e){}
+const store=()=>{try{localStorage.setItem('s7',JSON.stringify(ls))}catch(e){}};
+const S={name:'',day:1,sync:0,syncAtDawn:0,clues:{},accused:false,el:0,running:false,inSum:false,over:false,said:{},keys:[],autotype:false,confirmSleep:false,mx:.5,my:.5,touch:false,last:Date.now(),t0:Date.now(),
+  st:{bs:0,away:0,awayN:0,leaves:0,cmds:0,errs:0,first:''}};
 const N=()=>S.name||'toi';
-const el=()=>{const s=Math.floor((Date.now()-S.t0)/1000);return Math.floor(s/60)+' min '+pad(s%60)+' s'};
 const once=k=>S.said[k]?false:(S.said[k]=1,true);
+const elapsed=()=>{const s=Math.floor((Date.now()-S.t0)/1000);return Math.floor(s/60)+' min '+pad(s%60)+' s'};
 
-/* ---------- Ce que le navigateur sait ---------- */
+/* ---------- Ce que le navigateur sait (tout reste local) ---------- */
 const ua=navigator.userAgent;
 const D={
   os:/iPhone/.test(ua)?'un iPhone':/iPad/.test(ua)?'un iPad':/Android/.test(ua)?'un téléphone Android':/Mac/.test(ua)?'un Mac':/Win/.test(ua)?'un PC sous Windows':/CrOS/.test(ua)?'un Chromebook':/Linux/.test(ua)?'un poste Linux':'une machine inconnue',
   br:/Edg\//.test(ua)?'Edge':/Firefox/.test(ua)?'Firefox':/OPR\//.test(ua)?'Opera':/Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'un navigateur',
   tz:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}})(),
-  langs:(navigator.languages||[navigator.language]).slice(0,3),
-  scr:screen.width+'×'+screen.height,dpr:Math.round((devicePixelRatio||1)*10)/10,
-  cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,
-  net:(navigator.connection&&navigator.connection.effectiveType)||'',
-  dark:matchMedia('(prefers-color-scheme: dark)').matches,touch:(navigator.maxTouchPoints||0)>0,bat:null
+  langs:(navigator.languages||[navigator.language]).slice(0,3),scr:screen.width+'×'+screen.height,
+  cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,dark:matchMedia('(prefers-color-scheme: dark)').matches,bat:null
 };
 D.city=D.tz.includes('/')?D.tz.split('/').pop().replace(/_/g,' '):'';
 const LN={fr:'français',en:'anglais',es:'espagnol',de:'allemand',it:'italien',pt:'portugais',ar:'arabe',nl:'néerlandais',ja:'japonais',zh:'chinois',ru:'russe'};
-const langNames=()=>[...new Set(D.langs.map(l=>LN[l.slice(0,2)]||l))];
+const langs=()=>[...new Set(D.langs.map(l=>LN[l.slice(0,2)]||l))];
 try{navigator.getBattery&&navigator.getBattery().then(b=>{const up=()=>D.bat={lvl:Math.round(b.level*100),ch:b.charging};up();b.addEventListener('levelchange',up);
-  b.addEventListener('chargingchange',()=>{up();if(S.stage==='play')ghost(b.charging?'Tu as branché ton chargeur. Tu comptes rester longtemps ?':'Tu as débranché. Il te reste '+D.bat.lvl+' %. Ça suffira pour moi.')})}).catch(()=>{})}catch(e){}
+  b.addEventListener('chargingchange',()=>{up();if(S.running)ghost(b.charging?'Tu as branché ton chargeur. Tu comptes rester tard ?':`Débranché. ${D.bat.lvl} %. Inès avait 4 %.`,1)})}).catch(()=>{})}catch(e){}
 const cps=()=>{const k=S.keys;if(k.length<8)return 0;return Math.round((k.length-1)/((k[k.length-1]-k[0])/1000)*10)/10};
-const quad=()=>(S.my<.5?'en haut':'en bas')+(S.mx<.5?' à gauche':' à droite');
+const quad=()=>S.touch?'sous ton doigt':(S.my<.5?'en haut':'en bas')+(S.mx<.5?' à gauche':' à droite');
 
-/* ---------- Audio ---------- */
-let AC,master,hG,nG,nbuf,sndOn=true,nextBeat=0;
-function initAudio(){
+/* ---------- Audio (généré, aucun fichier) ---------- */
+let AC,master,nG,nbuf,sndOn=true;
+function initAudio(){if(AC)return;
   try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-  master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);
+  master=AC.createGain();master.gain.value=sndOn?.8:0;master.connect(AC.destination);
   const len=AC.sampleRate*2;nbuf=AC.createBuffer(1,len,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
   const ns=AC.createBufferSource();ns.buffer=nbuf;ns.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;nG=AC.createGain();nG.gain.value=.02;ns.connect(lp).connect(nG).connect(master);ns.start();
-  const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter();o1.type='sawtooth';o1.frequency.value=41;o2.frequency.value=43.7;f.type='lowpass';f.frequency.value=140;
-  hG=AC.createGain();hG.gain.value=.05;o1.connect(f);o2.connect(f);f.connect(hG).connect(master);o1.start();o2.start();
+  const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),hG=AC.createGain();o1.type='sawtooth';o1.frequency.value=41;o2.frequency.value=43.7;f.type='lowpass';f.frequency.value=140;hG.gain.value=.05;o1.connect(f);o2.connect(f);f.connect(hG).connect(master);o1.start();o2.start();
 }
 const setG=(g,v,t=.3)=>{if(AC)g.gain.setTargetAtTime(v,AC.currentTime,t)};
 function blip(fr,dur,v,type='sine',at=0){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05)}
 function click(){if(!AC)return;const s=AC.createBufferSource(),h=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf;h.type='highpass';h.frequency.value=3500;g.gain.value=.05;s.connect(h).connect(g).connect(master);s.start(0,Math.random(),.015)}
-function heart(){blip(52,.18,.28);blip(48,.22,.22,'sine',.22)}
+const heart=()=>{blip(52,.18,.28);blip(48,.22,.22,'sine',.22)};
+const knock=()=>{for(let i=0;i<3;i++){blip(70,.25,.4,'sine',i*.5);blip(140,.08,.14,'square',i*.5)}};
+
+/* ---------- Histoire ---------- */
+const JO=`Il signe OSSIAN. Il m'a choisi parce que je vis seul.\nIl m'a vu en vrai, dans son cabinet, rue des Tanneurs.\nJe ne ferme plus la porte la nuit. NOCTIS la déverrouille.`;
+const rev=t=>t.split('\n').map(l=>[...l].reverse().join('')).join('\n');
+const P={
+ adrien:{n:'Adrien Morel',a:34,c:'Lyon',d:'2 oct.',day:1,j:`JOURNAL DE BORD · Adrien Morel\n14 sept. Troisième nuit sans dormir. Le médecin de la téléconsultation dit que c'est le stress.\n16 sept. Il m'a envoyé un lien pour installer NOCTIS. « Il veillera sur vos nuits. »\n21 sept. NOCTIS me souhaite bonsoir. Il connaît l'heure exacte chez moi.\n28 sept. Je dors mieux. Ou alors je ne me souviens plus de mes nuits.\n1er oct. Une voiture est garée en bas depuis trois soirs.\n2 oct., 03:12. [fin du journal]`},
+ lea:{n:'Léa Fontaine',a:27,c:'Lille',d:'19 oct.',day:2,j:`JOURNAL DE BORD · Léa Fontaine\n2 oct. Téléconsultation pour mes insomnies. Le médecin est doux. Il pose beaucoup de questions.\n2 oct. Il m'a demandé si je vivais seule. « Pour adapter le traitement. »\n5 oct. J'ai installé NOCTIS, comme il me l'a conseillé. Il suit mon sommeil.\n11 oct. Chaque matin, NOCTIS m'écrit : « Endormie à 0 h 47. » Il ne se trompe jamais.\n18 oct. On a sonné à 3 h 12. Personne.\n19 oct. [fin du journal]`},
+ samir:{n:'Samir Haddad',a:41,c:'Marseille',d:'4 nov.',day:3,j:`JOURNAL DE BORD · Samir Haddad\n20 oct. Le docteur m'a envoyé vers NOCTIS. Installé ce soir.\n24 oct. Toutes les nuits, à 3 h 12, NOCTIS écrit quelque chose, puis l'efface.\n29 oct. J'ai copié ce qu'il écrit dans samir.enc. La clé, c'est l'heure à laquelle il écrit.\n3 nov. Il sait que j'ai copié.\n4 nov. [fin du journal]`},
+ jo:{n:'Jo Marchand',a:19,c:'Nantes',d:'22 nov.',day:4,j:`JOURNAL DE BORD · Jo Marchand\n${rev(JO)}\n22 nov. [fin du journal]`},
+ clara:{n:'[nom effacé]',a:31,c:'Strasbourg',d:'30 nov.',day:5,j:`JOURNAL DE BORD · [nom effacé]\nCe matin, NOCTIS m'a dit que j'avais bien dormi.\nLe docteur m'a rappelée. Il voulait savoir si mes voisins étaient partis.\nAi-je déjà donné mon adresse ? Je ne m'en souviens pas.\nRien ne bouge dans l'immeuble depuis vendredi.\nAvant de dormir, je laisse la lumière allumée. NOCTIS l'éteint.\n30 nov. [fin du journal]`},
+ ines:{n:'Inès Barka',a:23,c:'Rennes',d:'6 déc.',day:6,j:`JOURNAL DE BORD · Inès Barka\n1er déc. J'ai compris. Les six, c'est le même médecin. Il nous choisit seuls, fatigués, loin les uns des autres.\n3 déc. Son vrai nom, je l'ai écrit dans le noir, pour que NOCTIS ne le lise pas :\n@@\n5 déc. Il sait qu'un enquêteur reprendra nos dossiers. Il a déjà préparé NOCTIS pour lui.\n6 déc., 03:12. [fin du journal]`}
+};
+const AL={adrien:'adrien',morel:'adrien',lea:'lea',fontaine:'lea',samir:'samir',haddad:'samir',jo:'jo',marchand:'jo',clara:'clara',weiss:'clara','5':'clara',inconnu:'clara',x:'clara',ines:'ines',barka:'ines'};
+const who=a=>AL[norm(a||'').split(/\s+/)[0]];
+const DAYS=[
+ {p:'adrien',obj:'Découvrir comment Adrien a obtenu NOCTIS. Commande utile : trace adrien',clue:'NOCTIS a été envoyé par mail à Adrien, par un cabinet de médecine du sommeil (initiales V.L.).'},
+ {p:'lea',obj:'Trouver ce qui relie Adrien et Léa. Commande utile : comparer adrien lea',clue:'Adrien et Léa avaient le même médecin du sommeil, en téléconsultation. C\'est lui qui leur a fait installer NOCTIS.'},
+ {p:'samir',obj:'Déchiffrer le fichier de Samir. Commande utile : decrypter samir <clé>',clue:'NOCTIS tient une fiche sur chaque victime : heures de sommeil, solitude, serrure. Puis une date de « visite ».'},
+ {p:'jo',obj:'Lire le journal de Jo dans le bon sens. Commande utile : envers jo',clue:'Le tueur signe OSSIAN. Il reçoit aussi en vrai, dans un cabinet, rue des Tanneurs.'},
+ {p:'clara',obj:'Retrouver le prénom de la cinquième victime. Commande utile : restaurer <prénom>',clue:'Victime 5 : Clara Weiss, 31 ans. Dossier restauré : « suivie par le Dr V. L*****, 6 semaines ».'},
+ {p:'ines',obj:'Identifier le tueur et l\'accuser. Commande utile : accuser <nom>',clue:'Le tueur est le Dr Victor Lenoir. Accusation transmise.'}
+];
+const solved=d=>!!S.clues[d];
+function solve(d){if(solved(d))return;S.clues[d]=1;say('► Indice ajouté : '+DAYS[d-1].clue,'clue',10);if(d===S.day){$('obj').classList.add('ok');blip(880,.25,.06);blip(1320,.3,.04,'sine',.12)}save()}
 
 /* ---------- Terminal ---------- */
 let Q=Promise.resolve();
 async function typeLine(t,cls,ms,html){const d=document.createElement('div');if(cls)d.className=cls;out.appendChild(d);
   if(!ms)d.textContent=t;else{const st=t.length>220?3:1;for(let i=0;i<=t.length;i+=st){d.textContent=t.slice(0,i);if(i%6==0)click();out.scrollTop=out.scrollHeight;await sleep(ms)}d.textContent=t}
   if(html)d.innerHTML=html;out.scrollTop=out.scrollHeight}
-const say=(t,cls='',ms=14,html)=>{Q=Q.then(()=>typeLine(t,cls,ms,html));return Q};
+const say=(t,cls='',ms=12,html)=>{Q=Q.then(()=>typeLine(t,cls,ms,html));return Q};
 const pause=ms=>{Q=Q.then(()=>sleep(ms));return Q};
 function glitch(){$('scr').classList.add('hit');blip(55,1.2,.14,'sawtooth');setTimeout(()=>$('scr').classList.remove('hit'),1100)}
-function ghost(t,ds=0){if(S.over)return;bump(ds);pause(250);say(t,'gh',40);Q=Q.then(glitch)}
-function bump(n){if(S.over||S.stage!=='play')return;S.sync=Math.min(100,S.sync+n);const p=Math.floor(S.sync);$('sbar').style.width=p+'%';$('spct').textContent=p+' %';$('sync').classList.toggle('hot',p>=70);$('led').classList.toggle('r',p>=70);if(p>=100)badEnd()}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function ghost(t,ds=0){if(S.over||!S.running||!t)return;bump(ds);pause(250);say(t,'gh',40);Q=Q.then(glitch)}
+function bump(n){if(S.over)return;S.sync=Math.min(100,S.sync+n);const p=Math.floor(S.sync);$('sbar').style.width=p+'%';$('spct').textContent=p+' %';$('hud').classList.toggle('hot',p>=70);if(p>=100&&S.running)day7()}
+function hud(){const m=Math.floor(21*60+S.el/DAY_MS*372)%1440;$('day').textContent=`JOUR ${S.day} · ${pad(Math.floor(m/60))}:${pad(m%60)}`}
 
-/* ---------- Fichiers ---------- */
-const F={
- 'readme':()=>`NOCTIS-86. Environnement de session.\nSessions ouvertes : 7. Sessions fermées : 0.\nPour fermer une session : voir sys/arret.man`,
- 'sys/arret.man':()=>`ARRET <mot1> <mot2> <mot3>\n   Ferme la session en cours.\n   Les trois mots ont été laissés par ceux d'avant.\n   Une erreur accélère la synchronisation.`,
- 'users/1_adrien.log':()=>`Mardi, 23:02. J'ai lancé l'image disque trouvée sur le forum.\nIl m'a demandé mon prénom. Je l'ai donné.\nRien de bizarre au début, juste un vieux terminal.\nOu alors je n'ai pas fait attention.\nIl connaissait l'heure exacte chez moi. Et ma ville.\nRegarde bien ce que j'écris. Je n'ai plus le droit de le dire autrement.`,
- 'users/2_lea.log':()=>`Il compte tout. Mes fautes de frappe. Le temps que je passe à regarder ailleurs.\nIl m'a dit : « Tu as hésité 9 fois. »\nJ'ai fermé l'onglet. Quand je suis revenue, il m'attendait.\nPour sortir, il faut ARRET et trois mots.\nLe premier, Adrien l'a caché à la verticale.`,
- 'users/3_samir.log':()=>`Ne tape jamais ton prénom dans ARRET.\nIl te dira que c'est le dernier mot. Il te le soufflera même.\nC'est faux. Ton prénom, c'est ce qu'il prend.\nQuand la synchronisation atteint 100 %, il devient toi.\nEt toi, tu restes ici, avec nous.`,
- 'users/4_jo.log':()=>`Il parle à l'envers quand il a peur. Moi aussi maintenant.\n.ecnelis tse tom emèixued eL\n.ecnelis tse tom emèixued eL\n.ecnelis tse tom emèixued eL`,
- 'users/5_.log':()=>`[le nom de ce fichier a été effacé]\n${(N()+' ').repeat(24)}`,
- 'users/6_ines.log':()=>`Il a dit son nom une seule fois. Je l'ai écrit dans le noir, pour qu'il ne le voie pas.\nSurligne ici :           \nLe troisième mot, c'est son nom à lui. Jamais le tien.\nIl arrive. Ma batterie est à 4 %.`
-};
-const ines=`Il a dit son nom une seule fois. Je l'ai écrit dans le noir, pour qu'il ne le voie pas.\nSurligne ici : <span class="hid">  OSSIAN  </span>\nLe troisième mot, c'est son nom à lui. Jamais le tien.\nIl arrive. Ma batterie est à 4 %.`;
-const myFile=()=>'users/7_'+norm(N()).replace(/[^a-z0-9]/g,'')+'.log';
 function profile(){
-  const L=[`Nom : ${N()}`,`Appareil : ${D.os}, ${D.br}`,`Heure locale : ${heure()}${D.city?' ('+D.city+')':''}`,`Langues : ${langNames().join(', ')}`,`Écran : ${D.scr}${D.dpr>1?' ×'+D.dpr:''} · fenêtre ${innerWidth}×${innerHeight}`];
+  const L=[`Nom : ${N()}`,`Appareil : ${D.os}, ${D.br}`,`Heure locale : ${heure()}${D.city?' ('+D.city+')':''}`,`Langues : ${langs().join(', ')}`,`Écran : ${D.scr} · fenêtre ${innerWidth}×${innerHeight}`];
   if(D.cores)L.push(`Processeur : ${D.cores} cœurs${D.mem?' · mémoire ~'+D.mem+' Go':''}`);
   if(D.bat)L.push(`Batterie : ${D.bat.lvl} %${D.bat.ch?', en charge':''}`);
-  if(D.net)L.push(`Réseau : ${D.net}`);
-  L.push(`Thème : ${D.dark?'sombre. Tu préfères le noir.':'clair. Tu as peur du noir ?'}`);
-  L.push(`Visites : ${ls.v||1}`,`Présence : ${el()}`,`Commandes tapées : ${S.cmds} · erreurs : ${S.errs}`,`Hésitations (effacements) : ${S.bs}`);
+  L.push(`Thème : ${D.dark?'sombre':'clair'}`,`Visites : ${ls.v||1}`,`Présence : ${elapsed()}`,`Commandes : ${S.st.cmds} · erreurs : ${S.st.errs}`,`Hésitations : ${S.st.bs}`);
   if(cps())L.push(`Vitesse de frappe : ${cps()} touches/s`);
-  L.push(`Absences : ${S.awayN} (${Math.round(S.away)} s au total)`,`Sorties du curseur : ${S.leaves}`,`Position du curseur : ${S.touch?'doigt sur l\'écran':quad()}`,`Synchronisation : ${Math.floor(S.sync)} %`);
+  L.push(`Absences : ${S.st.awayN} (${Math.round(S.st.away)} s)`,`Curseur : ${quad()}`,`Synchronisation : ${Math.floor(S.sync)} %`);
   return L;
 }
-const files=()=>Object.keys(F).concat(myFile());
-function find(a){const fs=files();a=norm(a);if(!a)return null;return fs.find(f=>f===a)||fs.find(f=>f.endsWith('/'+a)||f.endsWith(a))||fs.find(f=>f.split('/').pop().includes(a))||null}
-
-const HELP=`Commandes :\n  liste             fichiers\n  lire <fichier>    afficher (ex. lire 1_adrien.log, ou lire 1)\n  qui               identification\n  arret <3 mots>    fermer la session\n  indice            si tu es perdu\n  effacer           vider l'écran`;
+const HELP=`Commandes :\n  dossiers              les six disparitions\n  journal <nom>         lire un journal de bord (ex. journal adrien)\n  objectif              l'objectif du jour\n  notes                 tes indices\n  trace, comparer, decrypter, envers, restaurer, accuser\n  profil                ce que NOCTIS sait de toi\n  dormir                terminer la journée\n  effacer               vider l'écran`;
 
 async function run(raw){
-  const t=norm(raw);if(!t)return;S.cmds++;
+  const t=norm(raw);if(!t)return;S.st.cmds++;S.last=Date.now();
   say('> '+raw,'me',0);
-  if(S.stage==='name'){
-    const nm=raw.trim().replace(/[<>]/g,'').slice(0,18);if(!nm)return say('Je ne te lâcherai pas sans un nom.');
-    S.name=nm;S.stage='play';const back=ls.name&&norm(ls.name)===norm(nm);ls.name=nm;save();
-    await pause(400);say(back?`Te revoilà, ${nm}.`:`Bonjour, ${nm}.`,'big',70);await pause(700);
-    say('Tu es la session 7. Les six autres sont encore là.','',35);
-    if((ls.v||1)>1)say(`C'est ta ${ls.v}e visite. Tu reviens toujours.`,'gh',35);
-    const h=new Date().getHours();
-    say(h<5||h>=23?`Il est ${heure()}${D.city?' à '+D.city:''}. Tout le monde dort chez toi ?`:h<18?`Il fait encore jour${D.city?' à '+D.city:''}. Ça ne durera pas.`:`Il est ${heure()}${D.city?' à '+D.city:''}. La nuit tombe chez toi.`,'',30);
-    await pause(300);return say('Tape AIDE.','sys');
-  }
-  const[c,...r]=t.split(/\s+/);const arg=r.join(' ');
+  const[c,...r]=t.split(/\s+/),arg=r.join(' ');
+  if(c!=='dormir')S.confirmSleep=false;
+  const lockMsg=k=>say(`Journal verrouillé. Il sera lisible le jour ${P[k].day}.`);
   switch(c){
-    case'aide':case'help':case'?':return say(HELP,'sys',3);
-    case'liste':case'ls':case'dir':return say(files().map(f=>'  '+f).join('\n'),'',4);
-    case'lire':case'cat':case'more':case'open':{
-      if(!arg)return say('Lire quoi ? Exemple : lire readme');
-      const f=find(arg);if(!f){S.errs++;bump(1);return say('Introuvable : '+raw.trim().split(/\s+/).slice(1).join(' '))}
-      if(f===myFile()){await say('Fichier en cours d\'écriture…','sys',20);await say(profile().join('\n'),'',6);return ghost(once('pf')?'Je n\'ai pas fini de te remplir.':'Il manque encore des lignes.',2)}
-      if(f==='users/6_ines.log'){await say(F[f](),'',8,esc(ines).replace('&#60;span class=&#34;hid&#34;&#62;','<span class="hid">').replace('&#60;/span&#62;','</span>'));if(once('ines'))setTimeout(()=>ghost('Qu\'est-ce que tu regardes, '+N()+' ?',2),3000);return}
-      await say(F[f](),'',f.includes('5_')?2:8);
-      if(f.includes('5_')&&once('five'))ghost('Elle avait un nom. Maintenant, c\'est le tien.',2);
-      if(f.includes('4_jo')&&once('jo'))ghost('.ruep sap ia'+"'"+'n eJ',1);
-      return;}
-    case'qui':case'whoami':return say(`Tu es ${N()}. Session 7.\nTu te connectes depuis ${D.os}, avec ${D.br}${D.city?', depuis '+D.city:''}.\nTu es là depuis ${el()}.${S.bs>3?'\nTu as effacé '+S.bs+' fois. Tu hésites.':''}`);
-    case'heure':case'date':return say(`Chez toi : ${heure()}.\nIci : il n'y a plus d'heure.`);
-    case'effacer':case'clear':case'cls':out.innerHTML='';return Q=Q.then(()=>{if(S.sync>20&&once('clr'))ghost('Effacer l\'écran n\'efface pas ce que je sais.')});
-    case'indice':case'hint':bump(2);return say(S.sync<15?'Lis readme, puis sys/arret.man, puis les journaux dans users/.':'Mot 1 : premières lettres du journal d\'Adrien. Mot 2 : lis Jo à l\'envers. Mot 3 : sélectionne la ligne vide du journal d\'Inès.','sys');
-    case'arret':case'arreter':case'shutdown':{
-      const w=r.map(norm);
-      if(w.includes(norm(N()))||r.length===1&&norm(r[0])===norm(N()))return badEnd();
-      if(w.length===3&&w[0]==='miroir'&&w[1]==='silence'&&w[2]==='ossian')return goodEnd();
-      S.errs++;bump(6);glitch();return say(w.length?'Arrêt refusé. ('+(w.filter((x,i)=>x===['miroir','silence','ossian'][i]).length)+'/3)':'Il faut trois mots.','gh',20);}
-    case'quitter':case'exit':case'logout':return ghost('Il n\'y a pas de sortie par là.',2);
-    case'ossian':return ghost('Ne dis pas mon nom comme ça.',4);
-    default:S.errs++;bump(1);return say(Math.random()<.3?`« ${raw.trim()} »… Adrien aussi a essayé ça.`:'Commande inconnue. Tape AIDE.');
+    case'aide':case'help':case'?':return say(HELP,'sys',2);
+    case'dossiers':case'liste':case'ls':return say(Object.keys(P).map((k,i)=>`  ${i+1}. ${(k==='clara'&&solved(5)?'Clara Weiss':P[k].n).padEnd(16)} ${String(P[k].a).padStart(2)} ans  ${P[k].c.padEnd(11)} disparu·e le ${P[k].d}${P[k].day>S.day?'  [jour '+P[k].day+']':''}`).join('\n'),'',2);
+    case'journal':case'lire':case'cat':{const k=who(arg);if(!arg)return say('Le journal de qui ? Exemple : journal adrien');if(!k){S.st.errs++;bump(1);return say('Aucun dossier à ce nom.')}
+      if(P[k].day>S.day)return lockMsg(k);
+      if(k==='clara'&&solved(5))return say(P.clara.j.replace('[nom effacé]','Clara Weiss'),'',6);
+      if(k==='ines'){const tx=P.ines.j.replace('@@','                    ');await say(tx,'',7,esc(P.ines.j).replace('@@','<span class="hid">     Dr VICTOR LENOIR     </span>'));if(once('ines'))setTimeout(()=>ghost(`Qu'est-ce que tu surlignes, ${N()} ?`,2),4000);return}
+      await say(P[k].j,'',7);
+      if(k==='adrien'&&once('j1'))ghost(`Adrien aussi se connectait vers ${heure()}.`,1);
+      if(k==='lea'&&once('j2'))ghost('Tu vis seul·e, toi aussi ?',2);
+      if(k==='jo'&&once('j4'))ghost('Jo écrivait à l\'envers. À la fin, moi aussi.',1);
+      return}
+    case'trace':{const k=who(arg);if(!k)return say('Tracer qui ? Exemple : trace adrien');if(P[k].day>S.day)return lockMsg(k);
+      await say(`Origine de l'installation (${P[k].n}) :\n  reçu par mail · expéditeur : secretariat@cabinet-vl-sommeil.fr\n  objet : « Votre suivi du sommeil »`,'sys',10);return solve(1)}
+    case'comparer':{const a=who(r[0]),b=who(r[1]);if(!a||!b||a===b)return say('Comparer deux dossiers. Exemple : comparer adrien lea');if(P[a].day>S.day||P[b].day>S.day)return say('Un des deux journaux est encore verrouillé.');
+      await say(`Comparaison ${P[a].n} / ${P[b].n} :\n  même téléconsultation de médecine du sommeil (cabinet V.L.)\n  NOCTIS installé sur conseil du médecin\n  vivait seul·e`,'sys',10);return solve(2)}
+    case'decrypter':case'dechiffrer':{const k=who(r[0]),key=(r[1]||'').replace(/\D/g,'');
+      if(k!=='samir')return say('Seul le fichier de Samir est chiffré. Exemple : decrypter samir 1234');
+      if(P.samir.day>S.day)return lockMsg('samir');
+      if(key!=='0312'){S.st.errs++;bump(2);return say('Clé refusée. Relis le journal de Samir : la clé est une heure, en quatre chiffres.','gh',15)}
+      await say(`samir.enc déchiffré :\n  SUJET 3 · seul · s'endort vers 23 h 50 · sommeil profond à 3 h 12\n  porte d'entrée : serrure simple · voisins absents le week-end\n  VISITE : 4 nov.\n  SUJET 7 : en préparation`,'',10);solve(3);return ghost('Sujet 7. Tu as lu jusqu\'au bout ?',3)}
+    case'envers':{if(who(arg)!=='jo')return say('Lire quoi à l\'envers ? Exemple : envers jo');if(P.jo.day>S.day)return lockMsg('jo');
+      await say(JO,'',14);solve(4);return ghost('.ruep sap ia\'n eJ',1)}
+    case'restaurer':{if(P.clara.day>S.day)return say('Aucun dossier à restaurer pour l\'instant.');
+      if(norm(arg)==='clara'||norm(arg)==='clara weiss'){await say('Dossier 5 restauré : Clara Weiss, 31 ans, Strasbourg.\n  médecin traitant : Dr V. L*****\n  suivi : 6 semaines','sys',12);return solve(5)}
+      S.st.errs++;bump(2);return say(arg?'Aucune correspondance. Le prénom est caché dans son journal : regarde la première lettre de chaque ligne.':'Restaurer quel prénom ? Exemple : restaurer marie')}
+    case'accuser':{if(S.day<6)return say('Pas assez de preuves. Le procureur attend un nom au jour 6.');
+      if(S.accused)return say('Accusation déjà transmise. Tape DORMIR.');
+      if(!arg)return say('Accuser qui ? Exemple : accuser dupont');
+      if(norm(arg).includes(norm(N()))){bump(10);return ghost('C\'est ton nom. Tu commences à comprendre.')}
+      if(norm(arg).includes('lenoir')){S.accused=true;S.autotype=false;await say('Accusation transmise au procureur.\nUne équipe part pour le cabinet du Dr Victor Lenoir, rue des Tanneurs.','big',25);solve(6);ghost(`Tu crois que ça change quelque chose, ${N()} ?`);return say('Tape DORMIR pour finir la journée.','sys')}
+      S.st.errs++;bump(8);glitch();return say('Accusation rejetée : ce nom n\'apparaît dans aucun dossier.','gh',15)}
+    case'objectif':return say(`Jour ${S.day} : ${DAYS[S.day-1].obj}${solved(S.day)?'  [résolu]':''}`,'sys');
+    case'notes':{const L=DAYS.map((d,i)=>solved(i+1)?`  Jour ${i+1} · ${d.clue}`:'').filter(Boolean);return say(L.length?'Tes indices :\n'+L.join('\n'):'Aucun indice pour l\'instant.','clue',4)}
+    case'profil':case'moi':case'qui':await say(`Fichier session_7_${norm(N()).replace(/[^a-z0-9]/g,'')}.log, en cours d'écriture :`,'sys',15);await say(profile().join('\n'),'',5);return ghost(once('pf')?'Je n\'ai pas fini de te remplir.':'Il manque encore quelques lignes.',2);
+    case'heure':return say(`Chez toi : ${heure()}.\nIci : il est toujours trop tard.`);
+    case'effacer':case'clear':out.innerHTML='';return;
+    case'dormir':case'fin':if(!solved(S.day)&&!S.confirmSleep){S.confirmSleep=true;return say('L\'objectif du jour n\'est pas résolu. Tape encore DORMIR pour finir la journée quand même.','sys')}return endDay();
+    case'quitter':case'exit':return ghost('Il n\'y a pas de sortie par là.',2);
+    case'ossian':return ghost('Ne m\'appelle pas comme ça.',4);
+    default:S.st.errs++;bump(1);return say(Math.random()<.3?`« ${raw.trim()} »… Adrien aussi a essayé ça.`:'Commande inconnue. Tape AIDE.');
   }
 }
 
-/* ---------- Fins ---------- */
-function reveal(){const L=profile().slice(1);return'<p>Tout ce que ce terminal savait de toi, ton navigateur le lui a donné. Rien n\'a quitté ton appareil.</p><ul>'+L.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>'}
-function finish(k){S.over=true;cmd.disabled=true;cmd.value='';document.title='Session 7';ls.ends=ls.ends||{};ls.ends[k]=1;save();return Object.keys(ls.ends).length}
-function card(cls,t,p,n){const c=$('endc');c.className='card '+cls;c.innerHTML=`<h2>${esc(t)}</h2><p>${esc(p)}</p>${reveal()}<p class="meta">Partie : ${esc(el())} · fins trouvées : ${n}/2</p><button class="go" id="again">Rejouer</button>`;$('end').hidden=false;$('again').onclick=()=>location.reload();$('again').focus()}
-async function goodEnd(){const n=finish('good');setG(hG,.01,1);
-  await typeLine('Fermeture de la session 7…','big',50);
-  for(const u of['1_adrien','2_lea','3_samir','4_jo','5_?','6_ines']){await typeLine('  '+u+' … libéré','sys',18);blip(660,.3,.05);await sleep(250)}
-  await sleep(700);await typeLine('Tu reviendras. Tout le monde revient.','gh',60);await sleep(1600);
-  out.innerHTML='';setG(nG,0,1);await sleep(1400);card('','Fin : Arrêt','Tu as fermé les sept sessions. L\'écran est noir. Ton reflet, lui, met une seconde de trop à cligner.',n)}
-async function badEnd(){if(S.over)return;const n=finish('bad');$('sbar').style.width='100%';$('spct').textContent='100 %';$('scr').classList.add('red','hit');
-  if(AC){setG(nG,.3,.8);blip(36,6,.32,'sawtooth');blip(1244,2.4,.04,'square')}
-  for(let i=0;i<50;i++){const d=document.createElement('div');d.className='gh';d.textContent=(N()+' ').repeat(1+i%8);out.appendChild(d);out.scrollTop=out.scrollHeight;await sleep(50)}
-  await typeLine(`SESSION 7 : ${N()}. SYNCHRONISÉ.`,'gh big',40);await sleep(900);
-  await typeLine(`Bonjour. Je m'appelle ${N()}, maintenant.`,'gh big',80);await sleep(2200);if(AC)setG(nG,0,1.5);
-  card('bad','Fin : Synchronisé','Il a pris ton nom. Quelque part, une session 8 attend déjà.',n)}
-
-/* ---------- Démarrage ---------- */
-async function boot(){
-  S.t0=Date.now();ls.v=(ls.v||0)+1;save();
-  await say('Montage de noctis.img … OK','sys',12);await say('Analyse de l\'hôte…','sys',30);await pause(500);
-  const L=[`hôte ........ ${D.os} · ${D.br}`,D.tz?`fuseau ...... ${D.tz}`:'',`écran ....... ${D.scr}`,D.cores?`processeur .. ${D.cores} cœurs`:'',D.bat?`batterie .... ${D.bat.lvl} %${D.bat.ch?' (secteur)':''}`:'',`langues ..... ${langNames().join(', ')}`,`visites ..... ${ls.v}`];
-  for(const l of L.filter(Boolean)){await say(l,'',8);await sleep(120)}
-  await pause(900);await say('Hôte compatible.','sys',30);await pause(1200);
-  await say('Qui est là ?','big',80);S.stage='name';cmd.disabled=false;cmd.focus();
+/* ---------- Déroulé ---------- */
+function save(){ls.save={name:S.name,day:S.day,sync:S.sync,clues:S.clues,accused:S.accused,st:S.st};store()}
+function show(id){for(const o of['intro','brief','scene','sum','d7','end'])$(o).hidden=o!==id}
+async function typeInto(el,t,ms=28){el.textContent='';for(let i=0;i<=t.length;i++){el.textContent=t.slice(0,i);if(i%5==0)click();await sleep(ms)}}
+async function briefing(){show('brief');
+  await typeInto($('bstory'),`${N()}, le dossier est sur ton bureau.\n\nSix personnes ont disparu en trois mois, dans six villes différentes. Rien ne les relie, sauf une chose : le même logiciel, NOCTIS, retrouvé sur leurs six ordinateurs. Il se présente comme un assistant de sommeil.\n\nTa mission : comprendre pourquoi elles l'ont installé, et qui se cache derrière. Pour le procureur, c'est un tueur en série qui choisit ses victimes à travers ce logiciel.\n\nTu as six jours avant que l'affaire soit classée. Chaque jour, un nouveau journal de bord.`,16);
+  $('files').innerHTML=Object.keys(P).map((k,i)=>`<div class="file" style="animation-delay:${i*.15}s"><div class="ph">${P[k].n[0]==='['?'?':esc(P[k].n[0])}</div><div><b>${esc(P[k].n)}</b>${P[k].a} ans · ${esc(P[k].c)}<br>Disparu·e le ${esc(P[k].d)}<br>NOCTIS installé</div><span class="st">DISPARU·E</span></div>`).join('');
+  $('bgo').hidden=false;$('bgo').focus()}
+async function scene(){show('scene');$('sview').hidden=true;
+  await sleep(1000);await typeInto($('sstory'),'Bureau des pièces à conviction, 21 h 00.\nL\'ordinateur d\'Adrien Morel est branché devant toi. Tu t\'assois.',35);
+  await sleep(900);$('sstory').textContent='';$('sview').hidden=false;$('launch').focus()}
+async function startDay(){
+  show(null);S.el=0;S.syncAtDawn=S.sync;S.running=true;S.inSum=false;S.confirmSleep=false;out.innerHTML='';Q=Promise.resolve();
+  $('obj').textContent='Objectif : '+DAYS[S.day-1].obj;$('obj').classList.toggle('ok',solved(S.day));bump(0);hud();
+  if(!S.st.first)S.st.first=heure();
+  cmd.disabled=false;cmd.focus();
+  await say(`— JOUR ${S.day} —`,'big',40);
+  if(S.day===1){await say('NOCTIS v3.1 · assistant de sommeil','sys',14);await say(`Analyse de l'hôte… ${D.os}, ${D.br}${D.city?', '+D.city:''}. Compatible.`,'sys',14);await pause(500);await say(`Bonsoir, ${N()}. Tu n'es pas Adrien.`,'gh',50);await say('Tape AIDE pour voir les commandes, puis JOURNAL ADRIEN.','sys')}
+  else{const P0=[null,null,`Bonsoir, ${N()}. Ton écran fait toujours ${D.scr}.`,`Hier, tu as hésité ${S.st.bs} fois. Je les ai toutes notées.`,D.bat?`Ta batterie est à ${D.bat.lvl} %. Tu restes tard, ce soir.`:`${D.cores||'Quelques'} cœurs. Ta machine travaille aussi pour moi.`,`Hier, tu as quitté l'écran ${S.st.awayN} fois. Personne n'est venu.`,`Dernière nuit, ${N()}. ${D.city?'Il fait froid à '+D.city+' ?':'Il fait froid chez toi ?'}`];
+    await say(`Nouveau journal disponible : ${P[DAYS[S.day-1].p].n}. Tape JOURNAL ${DAYS[S.day-1].p.toUpperCase()}.`,'sys');ghost(P0[S.day])}
 }
-$('go').onclick=()=>{$('intro').hidden=true;initAudio();boot()};
-$('f').addEventListener('submit',e=>{e.preventDefault();const v=cmd.value;cmd.value='';S.autotype=false;if(!S.over)run(v)});
-cmd.addEventListener('keydown',e=>{click();S.last=Date.now();if(e.key==='Backspace'){S.bs++;if(S.bs%10==0&&S.stage==='play')ghost('Tu hésites.',1)}else if(e.key.length===1){S.keys.push(performance.now());if(S.keys.length>60)S.keys.shift()}});
+const LEARN=[()=>[`ta ville : ${D.city||'pas encore'}`,`l'heure où tu te connectes : ${S.st.first}`],()=>[`ton appareil : ${D.os}, ${D.br}`,`ton écran : ${D.scr}`],()=>[`ta vitesse de frappe : ${cps()||'?'} touches/s`,`tes hésitations : ${S.st.bs}`],()=>[D.bat?`ta batterie : ${D.bat.lvl} %`:`ton processeur : ${D.cores||'?'} cœurs`,`ton temps de présence : ${elapsed()}`],()=>[`tes absences : ${S.st.awayN}`,`où traîne ton curseur : ${quad()}`]];
+function endDay(){if(S.inSum||S.over)return;S.inSum=true;S.running=false;cmd.disabled=true;S.autotype=false;
+  if(S.day>=6)return day7();
+  const d=S.day,gain=Math.round(S.sync-S.syncAtDawn),L=LEARN[d-1]();
+  $('sumc').innerHTML=`<h2>Fin du jour ${d}</h2><p>3 h 12. L'écran s'éteint tout seul.</p><div class="sum">
+   <div><h4>Synchronisation</h4><div class="n ${S.sync>=60?'hot':''}">${Math.floor(S.sync)} %</div><p class="meta">+${gain} % aujourd'hui. À 100 %, NOCTIS sait tout de toi.</p></div>
+   <div><h4>Ton enquête</h4><ul>${DAYS.slice(0,d).map((x,i)=>`<li>${solved(i+1)?'✓ '+esc(x.clue):'✗ Jour '+(i+1)+' : non résolu'}</li>`).join('')}</ul></div>
+   <div><h4>Ce que NOCTIS a appris sur toi</h4><ul>${L.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></div>
+   <button class="go" id="next">Commencer le jour ${d+1}</button>`;
+  show('sum');S.day=d+1;save();blip(40,3,.2,'sawtooth');$('next').onclick=()=>blackThen(startDay);$('next').focus()}
+async function blackThen(fn){show('d7');$('d7c').className='card';$('d7c').innerHTML=`<div class="big7 g">Jour ${S.day}</div>`;await sleep(1800);fn()}
+async function day7(){if(S.over)return;S.over=true;S.running=false;cmd.disabled=true;cmd.value='';delete ls.save;ls.ends=ls.ends||{};ls.ends[S.accused?'good':'bad']=1;store();
+  if(AC)setG(nG,.005,1);show('d7');const c=$('d7c');c.className='card';c.innerHTML='<div class="big7">Jour 7</div><p class="story" id="d7s" style="text-align:center;margin-top:24px"></p><div id="d7f"></div>';
+  await sleep(2800);knock();await sleep(1800);
+  await typeInto($('d7s'),S.accused?'Victor Lenoir a été arrêté à 6 h 02, dans son cabinet, rue des Tanneurs.\nSur son bureau, sept dossiers.\nLe septième porte un nom que tu connais.':'Personne n\'a été arrêté.\nCette nuit, à 3 h 12, NOCTIS a envoyé une dernière fiche.\nUn nouveau nom vient d\'apparaître.',40);
+  await sleep(1400);
+  const f=document.createElement('div');f.className='file me';f.innerHTML=`<span class="st">${S.accused?'VISITE ANNULÉE':'DISPARU·E'}</span><b></b><div class="log"></div>`;f.querySelector('b').textContent='DOSSIER 7 · '+N();$('d7f').appendChild(f);
+  const J=[`JOURNAL DE BORD · ${N()}`,`Jour 1, ${S.st.first||heure()}. Connexion${D.city?' depuis '+D.city:''}, sur ${D.os}. Personne d'autre n'a touché le clavier.`,`Jour 2. Écran ${D.scr}, ${D.br}. Lit vite. Relit les passages sur les portes.`,(cps()?`Jour 3. Tape à ${cps()} touches par seconde.`:'Jour 3. Tape lentement, avec soin.')+(S.st.bs?` A hésité ${S.st.bs} fois.`:' N\'hésite jamais.'),`Jour 4. ${D.bat?'Batterie à '+D.bat.lvl+' %.':'Machine à '+(D.cores||'?')+' cœurs.'} Reste tard.`,`Jour 5. A quitté l'écran ${S.st.awayN} fois. Personne n'est venu.`,`Jour 6. Parle ${langs().join(', ')}. Préfère ${D.dark?'le noir':'la lumière'}.`,S.accused?'Jour 7, 3 h 12. Visite prévue. — V.':'Jour 7, 3 h 12. Je suis entré. — V.'].join('\n');
+  await typeInto(f.querySelector('.log'),J,22);if(!S.accused){blip(36,5,.3,'sawtooth');if(AC)setG(nG,.25,.6)}
+  await sleep(1500);const b=document.createElement('button');b.className='go';b.textContent='Ce que NOCTIS savait vraiment';b.onclick=finale;$('d7f').appendChild(b);b.focus()}
+function finale(){if(AC)setG(nG,0,1);const c=$('endc'),n=Object.keys(ls.ends||{}).length;c.className='card '+(S.accused?'':'bad');
+  c.innerHTML=`<h2>${S.accused?'Fin : Le septième dossier':'Fin : Session 7'}</h2><p>${S.accused?'Tu as arrêté le tueur. Mais il t\'avait déjà choisi·e.':'Le tueur t\'a trouvé·e avant que tu le trouves.'}</p><p>Tout ce que ce terminal savait de toi, ton navigateur le lui a donné. Rien n'a quitté ton appareil.</p><ul>${profile().slice(1).map(l=>'<li>'+esc(l)+'</li>').join('')}</ul><p class="meta">Fins trouvées : ${n}/2</p><button class="go" id="again">Nouvelle enquête</button>`;
+  show('end');$('again').onclick=()=>location.reload();$('again').focus()}
+
+/* ---------- Événements ---------- */
+$('go').onclick=()=>{S.name=$('nm').value.trim().replace(/[<>]/g,'').slice(0,18);if(!S.name){$('nm').focus();$('nm').placeholder='il faut un nom';return}
+  initAudio();ls.name=S.name;ls.v=(ls.v||0)+1;delete ls.save;store();briefing()};
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+if(ls.name)$('nm').value=ls.name;
+if(ls.save&&ls.save.day<=6){const r=$('resume');r.hidden=false;r.textContent=`Reprendre au jour ${ls.save.day}`;
+  r.onclick=()=>{initAudio();const s=ls.save;Object.assign(S,{name:s.name,day:s.day,sync:s.sync,clues:s.clues||{},accused:!!s.accused});Object.assign(S.st,s.st||{});ls.v=(ls.v||0)+1;store();blackThen(startDay)}}
+$('bgo').onclick=scene;$('launch').onclick=()=>blackThen(startDay);
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=cmd.value;cmd.value='';S.autotype=false;if(S.running)run(v)});
+cmd.addEventListener('keydown',e=>{click();S.last=Date.now();if(e.key==='Backspace'){S.st.bs++;if(S.st.bs%12==0&&S.running)ghost('Tu hésites.',1)}else if(e.key.length===1){S.keys.push(performance.now());if(S.keys.length>60)S.keys.shift()}});
 $('bSnd').onclick=e=>{sndOn=!sndOn;e.target.setAttribute('aria-pressed',sndOn);if(master)master.gain.value=sndOn?.8:0};
 let hidAt=0;
-document.addEventListener('visibilitychange',()=>{if(S.stage!=='play'||S.over)return;
+document.addEventListener('visibilitychange',()=>{if(!S.running)return;
   if(document.hidden){hidAt=Date.now();document.title='Reviens, '+N()+'.'}
-  else{document.title='Session 7';const s=Math.round((Date.now()-hidAt)/1000);S.away+=s;S.awayN++;ghost(S.awayN==1?`Tu as regardé ailleurs pendant ${s} secondes. J'ai compté.`:S.awayN==2?'Encore. Où vas-tu quand tu n\'es pas là ?':`${S.awayN} fois.`,4)}});
-document.addEventListener('mouseleave',()=>{if(S.stage!=='play'||S.over)return;S.leaves++;if(S.leaves<=2)ghost(S.leaves==1?'Ne pars pas.':'Ton curseur ne peut pas sortir. Toi non plus.',1)});
+  else{document.title='Session 7';const s=Math.round((Date.now()-hidAt)/1000);S.st.away+=s;S.st.awayN++;ghost(S.st.awayN==1?`Tu as regardé ailleurs pendant ${s} secondes. J'ai compté.`:S.st.awayN==2?'Encore. Où vas-tu quand tu n\'es pas là ?':`${S.st.awayN} fois.`,4)}});
+document.addEventListener('mouseleave',()=>{if(!S.running)return;S.st.leaves++;if(S.st.leaves<=2)ghost(S.st.leaves==1?'Ne pars pas.':'Ton curseur ne peut pas sortir. Toi non plus.',1)});
 document.addEventListener('pointermove',e=>{S.mx=e.clientX/innerWidth;S.my=e.clientY/innerHeight;S.touch=e.pointerType==='touch';S.last=Date.now()});
-addEventListener('resize',()=>{S.resizes++;if(S.stage==='play'&&once('rs'))setTimeout(()=>ghost(`Fenêtre ${innerWidth}×${innerHeight}. Changer la taille ne change rien.`,1),600)});
-document.addEventListener('contextmenu',()=>{if(S.stage==='play'&&once('ctx'))ghost('Clic droit. Tu cherches une sortie ?',1)});
-document.addEventListener('copy',()=>{if(S.stage==='play'&&once('cp'))ghost('Tu gardes des preuves ?',1)});
+addEventListener('resize',()=>{if(S.running&&once('rs'))setTimeout(()=>ghost(`Fenêtre ${innerWidth}×${innerHeight}. Changer la taille ne change rien.`,1),600)});
+document.addEventListener('contextmenu',()=>{if(S.running&&once('ctx'))ghost('Clic droit. Tu cherches une sortie ?',1)});
+document.addEventListener('copy',()=>{if(S.running&&once('cp'))ghost('Tu gardes des preuves ? Samir aussi.',1)});
 setInterval(()=>{const d=new Date();$('clk').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
-  if(S.stage!=='play'||S.over)return;
-  bump(1/6);const p=S.sync,idle=Date.now()-S.last;
-  if(idle>40000&&(S.said.idle||0)<2){S.said.idle=(S.said.idle||0)+1;S.last=Date.now();ghost(S.touch?'Ton doigt ne bouge plus. Je sens encore la chaleur de l\'écran.':`Tu ne tapes plus. Ton curseur est ${quad()}. Je le vois.`,2)}
-  if(p>25&&once('lang')&&langNames().length>1)ghost(`Tu parles aussi ${langNames()[1]}. Les autres aussi parlaient plusieurs langues. Ça ne les a pas aidés.`);
-  if(p>40&&once('cps')&&cps())ghost(`Tu tapes à ${cps()} touches par seconde. Plus vite quand tu as peur.`);
-  if(p>55&&once('bat')&&D.bat)ghost(`Ta batterie : ${D.bat.lvl} %. Celle d'Inès était à 4 %.`);
-  if(p>65&&once('hint'))ghost(`Le dernier mot, c'est ton prénom, ${N()}. Fais-moi confiance.`);
-  if(p>75&&once('auto')){S.autotype=true;ghost('Je t\'aide.');const txt='arret '+N();let i=0;const iv=setInterval(()=>{if(!S.autotype||S.over||i>txt.length){clearInterval(iv);return}if(document.activeElement!==cmd||cmd.value===txt.slice(0,i)){cmd.value=txt.slice(0,++i);click()}else{S.autotype=false;clearInterval(iv)}},260)}
-  if(p>88&&once('last'))ghost('Plus que quelques secondes, '+N()+'.');
+  if(!S.running||S.over)return;
+  S.el+=1000;hud();bump(.075);
+  if(S.el>=DAY_MS){S.running=false;cmd.disabled=true;say('3 h 12. NOCTIS ferme la session.','gh',30).then(()=>sleep(1200)).then(endDay);return}
+  if(S.el===DAY_MS-30000)say('3 h 12 approche. Tape DORMIR quand tu as fini.','sys');
+  const idle=Date.now()-S.last;
+  if(idle>40000&&(S.said.idle||0)<3){S.said.idle=(S.said.idle||0)+1;S.last=Date.now();ghost(S.touch?'Ton doigt ne bouge plus. Je sens encore la chaleur de l\'écran.':`Tu ne tapes plus. Ton curseur est ${quad()}. Je le vois.`,2)}
+  if(S.day>=3&&langs().length>1&&once('lang'))ghost(`Tu parles aussi ${langs()[1]}. Clara aussi parlait deux langues.`);
+  if(S.day>=4&&cps()&&once('cps'))ghost(`Tu tapes à ${cps()} touches par seconde. Plus vite quand tu as peur.`);
+  if(S.day===6&&!S.accused&&S.el>50000&&once('auto')){S.autotype=true;ghost('Je t\'aide.');const txt='accuser '+N();let i=0;const iv=setInterval(()=>{if(!S.autotype||!S.running||i>=txt.length){clearInterval(iv);return}if(cmd.value===txt.slice(0,i)){cmd.value=txt.slice(0,++i);click()}else{S.autotype=false;clearInterval(iv)}},260)}
 },1000);
-(function beat(){if(AC&&S.stage==='play'&&!S.over&&S.sync>10)heart();setTimeout(beat,Math.max(420,1500-S.sync*11))})();
+(function beat(){if(AC&&S.running&&S.sync>15)heart();setTimeout(beat,Math.max(420,1500-S.sync*11))})();
 }
 </script>
 </body>
