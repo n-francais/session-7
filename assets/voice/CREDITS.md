@@ -14,3 +14,7 @@ Attribution à afficher dans les crédits du jeu :
 - Voix « siwis » : SIWIS French Speech Synthesis Database, University of Edinburgh, CC BY 4.0.
 - Voix « pierre » : UPMC Pierre (MaryTTS), CC BY-SA 4.0.
 - Voix « tom » : Tjiho, French-tts-model-piper, AGPLv3.
+
+## Variante sans AGPL
+
+`raw/alt_pierre/` contient les trois répliques du tueur (`j4_repondeur`, `j4_porte`, `j6_repondeur`) régénérées avec `fr_FR-upmc-medium`, locuteur `pierre` (CC BY-SA 4.0), plus lentes (×1,45 et ×1,7) et moins bruitées (noise_scale 0,4), pour remplacer la voix « tom » (AGPLv3) si besoin.
