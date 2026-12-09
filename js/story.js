@@ -87,7 +87,14 @@ const EVID={
  ordo:{k:1,t:'Dans ton bureau : une ordonnance de somnifères à ton nom, signée Dr V. Lenoir.'},
  pv:{k:1,t:'Un PV de stationnement à ton nom, rue des Tanneurs, le 14 septembre. Tu y es déjà allé·e.'},
  old_acc:{t:'Ta facture : abonnement NOCTIS Premium « offert par le Cabinet V.L. »… depuis septembre.'},
- seventh:{t:'Une septième photo sur le tableau : toi, endormi·e.'}
+ seventh:{t:'Une septième photo sur le tableau : toi, endormi·e.'},
+ /* indices cachés au dos des objets du bureau (on les trouve en les retournant) */
+ r_dos:{t:'Au dos du rapport : les six disparitions ont toutes eu lieu à 3 h 12.'},
+ photo_dos:{t:'Au dos de ta photo, une écriture inconnue : « Elle dort mieux que toi. » Quelqu\'un est entré chez toi.'},
+ carnet_num:{t:'Dernière page de ton carnet : « 03 88 31 20 12 · rdv V.L. · 3 h 12 ». Tu ne te souviens pas l\'avoir écrit.'},
+ pv_dos:{t:'Au verso du PV de la rue des Tanneurs : le véhicule verbalisé est la berline noire EV-312-OS.'},
+ card_dos:{t:'Au verso de la carte du Dr Lenoir : une empreinte de pouce rouge sombre.'},
+ fact_dos:{t:'Au dos de la facture NOCTIS : « Parrainage : Dr V. Lenoir · code VL-0312 ».'}
 };
 const KEY_EVID=Object.keys(EVID).filter(k=>EVID[k].k);
 
