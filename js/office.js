@@ -1,5 +1,6 @@
 /* Session 7 · le bureau en 3D (Three.js 0.147, vue à la première personne) */
 const O={on:false,keys:{},joy:{x:0,y:0},yaw:0,pitch:0,mode:'walk',x:.4,z:1.6,hit:[],last:0,bob:0};
+let T3bloom=null;const shUp=()=>{if(T3&&T3.r)T3.r.shadowMap.needsUpdate=true};
 let T3=null,T3fin=null,REAL=false,RAY=null;
 if(location.protocol==='file:'||location.hostname==='localhost')window.__s7={O,S};
 const cnv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
@@ -122,15 +123,15 @@ const BLOCK=[[3.45,4,-1.85,-.65],[1.35,2.25,2.3,3],[-2.05,.05,-3,-1.95],[2.55,3.
 /* ---------- Construction de la scène ---------- */
 function initOffice(onProgress){if(T3)return Promise.resolve(true);try{
   const T=THREE,r=new T.WebGLRenderer({canvas:$('oc'),antialias:!MOBILE,powerPreference:'high-performance'});
-  r.setPixelRatio(Math.min(devicePixelRatio||1,MOBILE?1:1.5));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.1;
-  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+  const PRMAX=Math.min(devicePixelRatio||1,MOBILE?1:1.25);let PR0=PRMAX;try{const q=+localStorage.getItem('s7pr');if(q>0)PR0=Math.min(PRMAX,q)}catch(e){}r.setPixelRatio(PR0);r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.1;
+  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;
   const sc=new T.Scene();sc.background=new T.Color(0x020305);sc.fog=new T.FogExp2(0x05070a,.03);
   const pm=new T.PMREMGenerator(r);if(T.RoomEnvironment)sc.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;
   const cam=new T.PerspectiveCamera(MOBILE?72:62,1,.02,80);cam.rotation.order='YXZ';
-  const aniso=r.capabilities.getMaxAnisotropy();const TL=new T.TextureLoader();const cache={};
+  const aniso=r.capabilities.getMaxAnisotropy(),aniso8=Math.min(8,aniso);const TL=new T.TextureLoader();const cache={};
   const mat=(role,o={})=>{const rep=o.rep||[1,1];const m=new T.MeshStandardMaterial({color:o.color||0xffffff,roughness:o.rough ?? .85,metalness:o.metal||0,envMapIntensity:o.env ?? .3});
     if(role){cache[role]=cache[role]||cnv(256,256,PROC[role]);const t=new T.CanvasTexture(cache[role]);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep);m.map=t;
-      if(REAL){const ld=(k,f)=>TL.load(`assets/tex/${role}_${k}.jpg`,x=>{x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(...rep);x.anisotropy=aniso;f(x);m.needsUpdate=true},undefined,()=>{});
+      if(REAL){const ld=(k,f)=>TL.load(`assets/tex/${role}_${k}.jpg`,x=>{x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(...rep);x.anisotropy=aniso8;f(x);m.needsUpdate=true},undefined,()=>{});
         ld('diff',x=>{x.encoding=T.sRGBEncoding;m.map=x});ld('nor',x=>{m.normalMap=x;m.normalScale.set(o.ns||1,o.ns||1)});if(!MOBILE)ld('rough',x=>{m.roughnessMap=x;m.roughness=o.rough ?? 1})}}
     return m};
   const add=(geo,m,x,y,z,o={})=>{const me=new T.Mesh(geo,m);me.position.set(x,y,z);if(o.ry)me.rotation.y=o.ry;if(o.rx)me.rotation.x=o.rx;if(o.rz)me.rotation.z=o.rz;me.castShadow=o.cast!==false;me.receiveShadow=true;(o.p||sc).add(me);return me};
@@ -139,7 +140,7 @@ function initOffice(onProgress){if(T3)return Promise.resolve(true);try{
   const wbox=(w,h,d,m,x,y,z,t,o)=>{const g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv,F=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*F[f][0]/t,uv.getY(i)*F[f][1]/t)}return add(g,m,x,y,z,o)};
   const wplane=(w,h,m,x,y,z,t,o)=>{const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/t,uv.getY(i)*h/t);return add(g,m,x,y,z,o)};
   const reg=(id,...ms)=>ms.forEach(m=>{m.traverse(c=>{if(c.isMesh){c.userData.item=id;O.hit.push(c)}})});
-  const ctex=c=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=aniso;return t};
+  const ctex=c=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=aniso8;return t};
   const paper=(title,lines,x,y,z,o={})=>{const m=add(new T.PlaneGeometry(o.w||.21,o.h||.28),new T.MeshStandardMaterial({color:o.dim??0xc9c4b8,map:ctex(paperCanvas(title,lines,{...o,w:Math.round((o.w||.21)*2860),h:Math.round((o.h||.28)*2860)})),roughness:.9,side:T.DoubleSide}),x,y,z,{rx:o.rx??-Math.PI/2,rz:o.rz||0,ry:o.ry||0,cast:false,p:o.p});return m};
   /* pièce */
   wplane(8,6,mat('floor',{color:0xbcb0a2,rough:.72,env:.2,ns:1.2}),0,0,0,1.6,{rx:-Math.PI/2,cast:false});
@@ -245,14 +246,14 @@ function initOffice(onProgress){if(T3)return Promise.resolve(true);try{
   /* post-traitement */
   let comp=null;
   if(T.EffectComposer&&T.RenderPass&&T.ShaderPass){comp=new T.EffectComposer(r);comp.addPass(new T.RenderPass(sc,cam));
-    if(!MOBILE&&T.UnrealBloomPass)comp.addPass(new T.UnrealBloomPass(new T.Vector2(512,512),.3,.4,.9));
+    if(!MOBILE&&T.UnrealBloomPass){const bp=new T.UnrealBloomPass(new T.Vector2(256,256),.3,.4,.9);comp.addPass(bp);T3bloom=bp;try{if(localStorage.getItem('s7bloom')==='0')bp.enabled=false}catch(e){}}
     const fin=new T.ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},v:{value:1.15},fear:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform sampler2D tDiffuse;uniform float t;uniform float v;uniform float fear;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+t)*43758.5453);}void main(){vec2 d=vUv-.5;float ca=.0015*length(d)+fear*.006;vec3 c=vec3(texture2D(tDiffuse,vUv+d*ca).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-d*ca).b);c*=smoothstep(.85,.2,length(d)*(v+fear*.4));c+=(h(vUv*800.)-.5)*(.045+fear*.05);c=mix(c,c*vec3(.92,1.02,1.05),.5);c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(1.1,.85,.8),fear*.5);gl_FragColor=vec4(c,1.);}'});
     comp.addPass(fin);T3fin=fin}
   T3={relP,T,r,sc,cam,tex,cv,C1,C2,dust,winL,cl,tube,lampL,phone,led,card,ccv,cltex,rain,rp,RN,comp,crtL,bcv,btex,mob,mobS,fact,pv,coat,newsp,ponsWin,dl,ctex,faceCanvas,ST,RD,CL,models:{}};
-  const rs=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);if(comp)comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};rs();addEventListener('resize',rs);
+  const rs=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);if(comp){comp.setPixelRatio&&comp.setPixelRatio(r.getPixelRatio());comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix()};rs();T3.rs=rs;addEventListener('resize',rs);
   if(MOBILE)$('office').classList.add('touch');
-  return loadModels(onProgress).then(()=>true)}catch(e){console.warn(e);T3=null;return Promise.resolve(false)}}
+  return loadModels(onProgress).then(()=>{shUp();return true})}catch(e){console.warn(e);T3=null;return Promise.resolve(false)}}
 
 /* ---------- Décor : rue haussmannienne et détails du bureau ---------- */
 const RNG=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -573,8 +574,8 @@ function photoTex(){const sleepy=S.day>=6;return T3.ctex(cnv(400,500,(g,w,h)=>{c
   if(sleepy){g.fillStyle='#2a2f38';g.fillRect(30,300,340,140);g.fillStyle='#c8c0b0';g.beginPath();g.ellipse(120,320,55,40,0,0,7);g.fill();g.fillStyle='#e8e0d0';g.fillRect(170,300,200,80);speck(g,w,h,5000,.25,'#fff');g.fillStyle='#ff3b3b';g.font='26px VT323';g.fillText('03:12',300,40)}
   else{[[140,'#3a2a1a'],[260,'#6a3a1a']].forEach(([x,hc])=>{g.fillStyle='#e0b896';g.beginPath();g.ellipse(x,250,40,50,0,0,7);g.fill();g.fillStyle=hc;g.beginPath();g.ellipse(x,222,44,30,0,Math.PI,0);g.fill();g.fillStyle='#c84a3a';g.fillRect(x-60,300,120,200)})}}))}
 
-function dressDay(){const d=S.day,T=T3;if(T.CL)T.CL.days.forEach(([o,m])=>o.visible=d>=m);
-  T.C1.car.visible=d>=3&&d<=4;T.C1.drv.visible=d>=4;T.C1.hlm.emissive.setHex(d===4?0xfff2cc:0);T.C1.hlm.emissiveIntensity=d===4?3:0;T.C1.beam.intensity=d===4?8:0;
+function dressDay(){const d=S.day,T=T3;shUp();if(T.C2.beam)T.C2.beam.visible=false;if(T.CL)T.CL.days.forEach(([o,m])=>o.visible=d>=m);
+  T.C1.car.visible=d>=3&&d<=4;T.C1.drv.visible=d>=4;T.C1.hlm.emissive.setHex(d===4?0xfff2cc:0);T.C1.hlm.emissiveIntensity=d===4?3:0;T.C1.beam.intensity=d===4?8:0;T.C1.beam.visible=d===4;
   T.C2.car.visible=d===5;T.C2.drv.visible=false;T.ponsWin.material.color.setHex(d>=4?0xffc370:0x1a1a1a);
   T.card.visible=d>=5;T.pv.visible=d>=3;T.coat.visible=true;T.newsp.visible=d>=3;T.fact.visible=d>=2;
   const vis=(slug,v)=>{if(T.models[slug])T.models[slug].visible=v};vis('clipboard',d>=2);T.relP.visible=d>=2;vis('cardboard_box_01',d>=4);vis('portable_cassette_player',d>=3);
@@ -647,7 +648,7 @@ const MAN={
  card:{bg:'#efece2',print:1,w:()=>'À bientôt.',back:()=>'Au verso : « À bientôt », au stylo. Et une empreinte de pouce, rouge sombre.',ev:()=>'card_dos'},
  factures:{bg:'#e3e8f0',w:()=>S.day>=3?'Parrainage :|Dr V. Lenoir|code VL-0312':'☾  NOCTIS',ink:'#2a3550',back:()=>S.day>=3?'Au dos de la facture NOCTIS, en tout petit : « Parrainage : Dr V. Lenoir · code VL-0312 ».':'Au dos, rien. Juste le logo NOCTIS en filigrane : une lune, un œil fermé.',ev:()=>S.day>=3?'fact_dos':null}
 };
-function manOpen(it){const T=T3.T,cam=T3.cam,vis=m=>{let v=m.visible!==false;m.traverseAncestors(a=>{if(a.visible===false)v=false});return v};
+function manOpen(it){setTimeout(shUp,50);const T=T3.T,cam=T3.cam,vis=m=>{let v=m.visible!==false;m.traverseAncestors(a=>{if(a.visible===false)v=false});return v};
   const ms=O.hit.filter(m=>m.userData.item===it.id&&vis(m));if(!ms.length)return false;
   let root=ms[0];while(root.parent&&root.parent!==T3.sc)root=root.parent;
   /* repère propre de l'objet : son axe le plus fin est la face, son « haut » est celui du texte */
@@ -681,7 +682,7 @@ function manTick(dt){const M=O.man;if(!M)return;const k=O.keys,T=T3.T;
   const z=new T.Vector3(0,0,1).applyQuaternion(M.pivot.quaternion).z;
   if(z<-.35&&!M.seen){M.seen=true;const cf=MAN[M.it.id],key=cf.ev&&cf.ev(),isNew=key&&!S.ev[key];if(key){addEv(key);if(S.evDay)S.evDay[key]=S.evDay[key]||S.day}save();countRoom();
     note(M.it.t+' · au dos',cf.back(),isNew);manHint(false);if(isNew){blip(660,.25,.05);blip(990,.3,.04,'sine',.12)}setTimeout(()=>{boardDraw(T3.bcv);T3.btex.needsUpdate=true},200)}}
-function manClose(){const M=O.man;if(!M)return;T3.IS.remove(M.holder);M.ms.forEach(m=>m.visible=true);O.man=null;O.mode='walk';$('onote').hidden=true;$('prompt').hidden=true;O.near=null}
+function manClose(){setTimeout(shUp,50);const M=O.man;if(!M)return;T3.IS.remove(M.holder);M.ms.forEach(m=>m.visible=true);O.man=null;O.mode='walk';$('onote').hidden=true;$('prompt').hidden=true;O.near=null}
 function leaveInspect(){if(O.mode!=='inspect'||O.tw)return;const[p,q]=O.back;O.tw={p0:T3.cam.position.clone(),q0:T3.cam.quaternion.clone(),p1:p,q1:q,t0:performance.now(),dur:600,then:()=>{O.mode='walk';$('onote').hidden=true}}}
 function frame(now){if(!O.on)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-O.last)/1000);O.last=now;
   const T=T3.T,cam=T3.cam;
@@ -702,6 +703,8 @@ function frame(now){if(!O.on)return;requestAnimationFrame(frame);const dt=Math.m
   const rp=T3.rp;for(let i=0;i<T3.RN;i++){let y=rp[i*6+1]-dt*9;if(y<-3)y+=8;rp[i*6+1]=y;rp[i*6+4]=y-.25}T3.rain.geometry.attributes.position.needsUpdate=true;
   if(now-(O.scrT||0)>500){O.scrT=now;drawScreen(now);$('otitle').textContent=`JOUR ${S.day} · ${gameTime()}`}
   if(T3fin){T3fin.uniforms.t.value=now/1000%10;T3fin.uniforms.fear.value=Math.max(0,(T3fin.uniforms.fear.value||0)-dt*.3)}
+  if(O.mode==='walk'&&!O.tw){const P=O.perf=O.perf||{n:0,a:0,skip:30};if(P.skip>0)P.skip--;else if(P.prev){P.n++;P.a+=now-P.prev;if(P.n>=90){const ms=P.a/P.n;P.n=0;P.a=0;P.skip=30;
+    if(ms>24){const pr=T3.r.getPixelRatio();if(pr>.76){const np=Math.max(.75,Math.round((pr-.25)*100)/100);T3.r.setPixelRatio(np);T3.rs();try{localStorage.setItem('s7pr',np)}catch(e){}}else if(T3bloom&&T3bloom.enabled){T3bloom.enabled=false;try{localStorage.setItem('s7bloom','0')}catch(e){}}}}}P.prev=now}else if(O.perf)O.perf.prev=0;
   if(T3.comp)T3.comp.render();else T3.r.render(T3.sc,cam);
   if(O.man&&T3.IS){const r=T3.r,IC=T3.IC;IC.aspect=cam.aspect;IC.updateProjectionMatrix();r.autoClear=false;r.clearDepth();r.render(T3.IS,IC);r.autoClear=true}
 }
