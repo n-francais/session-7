@@ -1,6 +1,15 @@
 /* Session 7 · l'ordinateur : faux bureau, fenêtres, application NOCTIS et sa console */
 const WM={z:20,wins:{}};
-function pcOpen(){show(null);S.mode='pc';$('pc').hidden=false;$('pc').classList.toggle('v2',S.day>=5);$('pc').classList.toggle('glitchy',S.day>=3);
+const ic=(id,c='ic')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const appIc=id=>id==='noctis'&&S.day>=5?'eye':id;
+/* fond d'écran : la ville la nuit, dessinée une fois */
+function wallpaper(){if($('desk').querySelector('.sky'))return;let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;let x=0,b='',w='';
+  const row=(cls,hmin,hmax,wmin,wmax,lit)=>{x=-10;while(x<1600){const bw=wmin+R()*(wmax-wmin),bh=hmin+R()*(hmax-hmin),y=260-bh;b+=`<rect class="${cls}" x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${(bw+1).toFixed(0)}" height="${bh.toFixed(0)}"/>`;
+    if(R()<.3)b+=`<rect class="${cls}" x="${(x+bw*.4).toFixed(0)}" y="${(y-14-R()*20).toFixed(0)}" width="3" height="40"/>`;
+    if(lit)for(let wy=y+10;wy<250;wy+=13)for(let wx=x+7;wx<x+bw-8;wx+=11)if(R()<lit)w+=`<rect class="w" x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="5" height="7" opacity="${(.35+R()*.6).toFixed(2)}"/>`;x+=bw+2+R()*6}};
+  row('b1',70,170,50,110,0);row('b2',30,120,60,140,.09);
+  $('desk').insertAdjacentHTML('afterbegin',`<div class="dmoon"></div><svg class="sky" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}${w}</svg>`)}
+function pcOpen(){show(null);S.mode='pc';wallpaper();$('pc').hidden=false;$('pc').classList.toggle('v2',S.day>=5);$('pc').classList.toggle('glitchy',S.day>=3);
   renderIcons();tickTray();if(!S.st.first)S.st.first=heure();
   if(!S.said['pc'+S.day]){S.said['pc'+S.day]=1;pcDayStart()}}
 function pcClose(){for(const id in WM.wins)if(id==='noctis'||id==='police')continue;$('pc').hidden=true;$('startm').hidden=true;O.fromPC=true;office()}
@@ -13,24 +22,24 @@ const ICONS=[
  {id:'rapport',t:'Rapport',ic:'⚖️',d:6},
  {id:'trash',t:'Corbeille',ic:'🗑️',d:1}
 ];
-function renderIcons(){$('icons').innerHTML=ICONS.filter(i=>i.d<=S.day).map(i=>`<button class="ico" data-open="${i.id}"><span>${S.day>=5&&i.id==='noctis'?'👁️':i.ic}</span>${esc(i.t)}${badge(i.id)}</button>`).join('');
-  $('startapps').innerHTML=ICONS.filter(i=>i.d<=S.day).map(i=>`<button data-open="${i.id}">${i.ic} ${esc(i.t)}</button>`).join('')}
+function renderIcons(){$('icons').innerHTML=ICONS.filter(i=>i.d<=S.day).map(i=>`<button class="ico" data-open="${i.id}">${ic(appIc(i.id))}${esc(i.t)}${badge(i.id)}</button>`).join('');
+  $('startapps').innerHTML=ICONS.filter(i=>i.d<=S.day).map(i=>`<button data-open="${i.id}">${ic(appIc(i.id))}${esc(i.t)}</button>`).join('')}
 function badge(id){if(id==='mail'){const n=MAILS.filter(m=>mailVisible(m)&&!S.read[m.id]).length;return n?`<b class="bdg">${n}</b>`:''}return''}
 function mailVisible(m){return m.d<=S.day&&(!m.need||S.account)}
 function openApp(id){({noctis:appNoctis,mail:appMail,files:appFiles,carnet:appCarnet,police:appPolice,rapport:appRapport,trash:appTrash})[id]()}
 function win(id,title,html,o={}){let w=WM.wins[id];
-  if(!w){w=document.createElement('section');w.className='win'+(o.cls?' '+o.cls:'');w.dataset.id=id;w.innerHTML=`<header><span class="wt"></span><button class="wx" aria-label="Fermer">✕</button></header><div class="wb"></div>`;
+  if(!w){w=document.createElement('section');w.className='win'+(o.cls?' '+o.cls:'');w.dataset.id=id;w.innerHTML=`<header>${ICONS.some(i=>i.id===id)?ic(appIc(id),'wi'):''}<span class="wt"></span><button class="wx" aria-label="Fermer">✕</button></header><div class="wb"></div>`;
     $('desk').appendChild(w);WM.wins[id]=w;const n=Object.keys(WM.wins).length;const dw=$('desk').clientWidth,dh=$('desk').clientHeight;
     const W=Math.min(o.w||640,dw-20),H=Math.min(o.h||460,dh-20);w.style.width=W+'px';w.style.height=H+'px';w.style.left=Math.max(10,Math.min(dw-W-10,(dw-W)/2+(n%4-1.5)*36))+'px';w.style.top=Math.max(10,Math.min(dh-H-10,(dh-H)/2+(n%3-1)*28))+'px';
     w.querySelector('.wx').onclick=()=>closeWin(id);drag(w);w.addEventListener('pointerdown',()=>focusWin(id))}
   w.querySelector('.wt').textContent=title;if(html!=null)w.querySelector('.wb').innerHTML=html;focusWin(id);renderTasks();return w.querySelector('.wb')}
 function closeWin(id){const w=WM.wins[id];if(!w)return;w.remove();delete WM.wins[id];renderTasks()}
 function focusWin(id){const w=WM.wins[id];if(w){w.style.zIndex=++WM.z;document.querySelectorAll('.win').forEach(x=>x.classList.toggle('act',x===w))}renderTasks()}
-function renderTasks(){$('tasks').innerHTML=Object.keys(WM.wins).map(id=>`<button data-focus="${id}" class="${WM.wins[id].classList.contains('act')?'on':''}">${esc(WM.wins[id].querySelector('.wt').textContent)}</button>`).join('')}
+function renderTasks(){$('tasks').innerHTML=Object.keys(WM.wins).map(id=>`<button data-focus="${id}" class="${WM.wins[id].classList.contains('act')?'on':''}">${ICONS.some(i=>i.id===id)?ic(appIc(id)):''}${esc(WM.wins[id].querySelector('.wt').textContent)}</button>`).join('')}
 function drag(w){const h=w.querySelector('header');let st=null;h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||MOBILE)return;st={x:e.clientX,y:e.clientY,l:w.offsetLeft,t:w.offsetTop};h.setPointerCapture(e.pointerId)});
   h.addEventListener('pointermove',e=>{if(!st)return;w.style.left=clamp(st.l+e.clientX-st.x,-w.offsetWidth+80,$('desk').clientWidth-80)+'px';w.style.top=clamp(st.t+e.clientY-st.y,0,$('desk').clientHeight-40)+'px'});h.addEventListener('pointerup',()=>st=null)}
 let toastN=0;
-function toast(t,cls='',ms=6500){const d=document.createElement('div');d.className='toast '+cls;d.innerHTML=`<b>${S.day>=5?'NOCTIS 2.0':'NOCTIS'}</b>${esc(t)}`;$('toasts').appendChild(d);if(cls==='bad'){blip(55,1,.12,'sawtooth');$('pc').classList.add('hit');setTimeout(()=>$('pc').classList.remove('hit'),700)}else blip(660,.15,.04);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),500)},ms)}
+function toast(t,cls='',ms=6500){const d=document.createElement('div');d.className='toast '+cls;const lab=cls==='ev'?'Carnet d\'enquête':S.day>=5?'NOCTIS 2.0':'NOCTIS';d.innerHTML=`${ic(cls==='ev'?'carnet':cls==='bad'||S.day>=5?'eye':'noctis','ti')}<div><b>${lab}</b>${esc(t)}</div>`;$('toasts').appendChild(d);if(cls==='bad'){blip(55,1,.12,'sawtooth');$('pc').classList.add('hit');setTimeout(()=>$('pc').classList.remove('hit'),700)}else blip(660,.15,.04);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),500)},ms)}
 function tickTray(){$('tclock').textContent=gameTime();$('tday').textContent='Jour '+S.day}
 
 /* ---------- Application NOCTIS ---------- */
@@ -70,23 +79,46 @@ function onboard(b,i){const st=ONB[i];NX.step=i;const A=S.acctmp=S.acctmp||{};co
       onboard(b,i+1)}}}
 function nxRender(){const w=WM.wins.noctis;if(!w)return;const b=w.querySelector('.wb'),v2=S.day>=5;w.classList.toggle('v2',v2);
   const tabs=[['home',v2?'Sujet':'Accueil'],['com',v2?'Sujets':'Communauté']];if(S.ev.diag||S.day>=3)tabs.push(['diag','Console']);if(S.day>=5)tabs.push(['msg','Messages'+(S.read.sacha?'':' •')]);
-  b.innerHTML=`<nav class="ntabs">${tabs.map(([k,t])=>`<button data-tab="${k}" class="${NX.tab===k?'on':''}">${t}</button>`).join('')}</nav><div class="npane" id="npane"></div>`;
-  b.querySelector('.ntabs').onclick=e=>{const t=e.target.closest('[data-tab]');if(t){NX.tab=t.dataset.tab;click();nxRender()}};
+  b.innerHTML=`<nav class="ntabs"><span class="nwm"><i class="nlogo"></i>${v2?'NOCTIS 2.0':'noctis'}</span>${tabs.map(([k,t])=>`<button data-tab="${k}" class="${NX.tab===k?'on':''}">${t}</button>`).join('')}</nav><div class="npane" id="npane"></div>`;
+  b.querySelector('.ntabs').onclick=e=>{if(e.target.closest('.nlogo'))return moonTap();const t=e.target.closest('[data-tab]');if(t){NX.tab=t.dataset.tab;click();nxRender()}};
   const p=$('npane');({home:nxHome,com:nxCom,diag:nxDiag,msg:nxMsg})[NX.tab](p)}
+/* hypnogramme de la nuit passée : la courbe que NOCTIS montre fièrement, avec son réveil à 03:12 */
+function hypno(v2){let sd=S.day*977+13;const R=()=>(sd=sd*16807%2147483647)/2147483647;const N=32,K=Math.round(252/480*N),y=l=>(12.5+l*25).toFixed(1);let l=0,lv=[];
+  for(let i=0;i<N;i++){const t=i/N,deep=t<.45?2.7:t<.75?1.8:1.2;l=i<2?i:Math.round(Math.max(0,Math.min(3,l+(R()-.5)*1.8+(deep-l)*.45)));if(i>4&&i%6===5)l=1;lv.push(l)}
+  if(v2){lv=lv.map((x,i)=>i<K?3:null)}else if(S.day>=2){lv[K]=0;lv[K+1]=Math.max(1,lv[K+1])}
+  const W=480/N;let d='',a='';lv.forEach((v,i)=>{if(v==null)return;const X=(i*W).toFixed(1);d+=(i?`H${X}V${y(v)}`:`M0 ${y(v)}`)});const last=lv.filter(v=>v!=null).length*W;
+  d+=v2?`H${last.toFixed(1)}V100`:`H480`;a=d+`V100H0Z`;
+  const mk=v2||S.day>=2?`<i class="hmk" style="left:${(252/480*100).toFixed(1)}%"><span>${v2?'03:12 · visite':'03:12'}</span></i>`:'';
+  return`<div class="hyp"><div class="hl"><span>Éveil</span><span>Paradoxal</span><span>Léger</span><span>Profond</span></div><div class="hg"><svg viewBox="0 0 480 100" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${a}"/><path class="l" d="${d}"/></svg>${mk}</div><div class="ht"><span>23 h</span><span>1 h</span><span>3 h</span><span>5 h</span><span>7 h</span></div></div>`}
 function nxHome(p){const v2=S.day>=5,sl=Math.floor(S.sync);const fake=['0 h 47','1 h 12','0 h 58','2 h 03','3 h 12','3 h 12'][S.day-1];
-  p.innerHTML=v2?`<div class="nhero v2"><h3>${esc(N())}. Sujet n°7.</h3><p>Synchronisation : <b class="syncv">${sl} %</b></p><div class="nbar"><i class="syncb" style="width:${sl}%"></i></div><p>Vous n'avez plus besoin de dormir. Nous dormons pour vous.</p><p class="nsm">Prochaine visite : jour 7, 03:12</p></div>`
-   :`<div class="nhero"><h3>Bonsoir, ${esc(N())} 🌙</h3><p>Il est ${gameTime()}${S.account&&S.account.city?' à '+esc(S.account.city):''}. Pensez à ralentir.</p></div>
-   <div class="ncards"><div class="ncard"><h4>Nuit dernière</h4><p class="nbig">${fake}</p><p class="nsm">heure d'endormissement estimée</p></div><div class="ncard"><h4>Profil de sommeil</h4><p class="nbig syncv">${sl} %</p><div class="nbar"><i class="syncb" style="width:${sl}%"></i></div><p class="nsm">Plus il est complet, mieux NOCTIS vous connaît.</p></div>
-   <div class="ncard"><h4>Ce soir</h4><p>Respiration 4-7-8 · Sons de pluie</p><button class="nbtn sm" data-nx="rain">Écouter la pluie</button></div></div>`;
+  p.innerHTML=v2?`<div class="nhero v2"><div class="neye"></div><div><h3>${esc(N())}. Sujet n°7.</h3><p>Vous n'avez plus besoin de dormir. Nous dormons pour vous.</p></div></div>
+   <div class="ncards"><div class="ncard wide"><h4>Votre dernière nuit</h4><p class="nsm">Sommeil profond ininterrompu jusqu'à 03:12. Puis plus rien.</p>${hypno(true)}</div>
+   <div class="ncard"><h4>Synchronisation</h4><div class="ring hot" style="--p:${sl};--in:#1a0505"><b class="syncv">${sl} %</b></div><p class="nsm">Prochaine visite : jour 7, 03:12</p></div></div>`
+   :`<div class="nhero"><div class="nmoon"></div><div><h3>Bonsoir, ${esc(N())}</h3><p>Il est ${gameTime()}${S.account&&S.account.city?' à '+esc(S.account.city):''}. Pensez à ralentir.</p></div></div>
+   <div class="ncards"><div class="ncard wide"><h4>Nuit dernière</h4><p class="nsm">Endormissement estimé : ${fake}${S.day>=2?' · un micro-réveil, comme chaque nuit':''}</p>${hypno(false)}</div>
+   <div class="ncard"><h4>Profil de sommeil</h4><div class="ring" style="--p:${sl};--in:#241e4a"><b class="syncv">${sl} %</b><small>complet</small></div><p class="nsm">Plus il est complet, mieux NOCTIS vous connaît.</p></div>
+   <div class="ncard wide"><h4>Ce soir</h4><p>Respiration 4-7-8, puis sons de pluie.</p><button class="nbtn sm" data-nx="rain">Écouter la pluie</button></div>
+   <div class="ncard"><h4>Votre praticien</h4><p>Cabinet V.L.</p><p class="nsm">Code VL-0912 · suivi offert</p></div></div>`;
   p.onclick=e=>{if(e.target.closest('[data-nx="rain"]')){sfx('pluie_vitre_boucle',.5);toast('Pluie douce · 10 minutes.')}}}
 function nxCom(p){const v2=S.day>=5;const list=USERS.filter(u=>!u.staff&&u.d<=S.day);
-  p.innerHTML=`<p class="nsm">${v2?'Tous les sujets.':'Dormeurs près de chez vous. Partagez vos nuits, sentez-vous moins seul·e.'}</p><div class="nlist">${list.map(u=>`<button class="nuser ${u.v?'gone':''}" data-u="${u.id}"><span class="av">${esc(u.n[0]==='['?'?':u.n[0])}</span><span><b>${esc(v2&&u.v?u.n+' · VISITÉ':u.n)}</b><small>${esc(u.c)} · ${esc(u.v&&S.day>=2?'dernière nuit : '+u.st.replace(/^inactif depuis le /,''):u.st)}</small></span></button>`).join('')}</div>`;
+  p.innerHTML=`<p class="nsm">${v2?'Tous les sujets.':'Dormeurs près de chez vous. Partagez vos nuits, sentez-vous moins seul·e.'}</p><div class="nlist">${list.map(u=>`<button class="nuser ${u.v?'gone':''}" data-u="${u.id}" style="--h:${[...u.n].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360}"><span class="av">${esc(u.n[0]==='['?'?':u.n[0])}</span><span><b>${esc(v2&&u.v?u.n+' · VISITÉ':u.n)}</b><small>${esc(u.c)} · ${esc(u.v&&S.day>=2?'dernière nuit : '+u.st.replace(/^inactif depuis le /,''):u.st)}</small></span></button>`).join('')}</div>`;
   p.onclick=e=>{const u=e.target.closest('[data-u]');if(!u)return;const us=USERS.find(x=>x.id===u.dataset.u);
     if(us.v&&!S.ev.diag){crash(p);return}
     if(us.v&&VICTIMS[us.v].day<=S.day){toast(`Journal partagé par ${VICTIMS[us.v].n}.`,S.day>=3?'bad':'');NX.tab='diag';nxRender();setTimeout(()=>run('journal '+us.v),300);return}
     toast(us.v?'Ce profil n\'est pas encore accessible.':`${us.n} dort. Ne le réveillez pas.`)}}
-function crash(p){bump(2);blip(80,.6,.15,'square');p.innerHTML=`<div class="crash"><h3>NOCTIS a rencontré un problème</h3><p>Le profil demandé n'existe plus. Code : 0x0312</p><pre>at Community.open (amorel)\nat Sleep.watch (03:12)\nuser.state = "visited"</pre><button class="nbtn" id="cdiag">Ouvrir la console de diagnostic</button></div>`;
-  $('cdiag').onclick=()=>{addEv('diag');NX.tab='diag';nxRender()}}
+/* Pas de bouton : la console de maintenance se mérite. Indices dans la trace :
+   Maintenance.gate attend trois appuis sur la lune (logo), puis le code du crash. */
+function crash(p){bump(2);blip(80,.6,.15,'square');S.ev.crashed=1;save();p.innerHTML=`<div class="crash"><h3>NOCTIS a rencontré un problème</h3><p>Le profil demandé n'existe plus. Code : 0x0312</p><pre>at Community.open (amorel)\nat Sleep.watch (03:12)\nat Maintenance.gate (moon.tap × 3)\nuser.state = "visited"</pre><p class="nsm">Ce problème a été signalé au support. Merci de votre patience.</p><button class="nbtn" id="cok">Fermer</button></div>`;
+  $('cok').onclick=()=>{click();nxRender()}}
+let MT=[];
+function moonTap(){blip(520,.08,.03,'sine');if(S.ev.diag){NX.tab='diag';return nxRender()}
+  const t=performance.now();MT=MT.filter(x=>t-x<2500);MT.push(t);if(MT.length<3)return;MT=[];
+  if(!S.ev.crashed){toast('NOCTIS veille sur vous. 🌙');return}
+  const p=$('npane');if(!p)return;bump(1);p.innerHTML=`<div class="crash maint"><h3>Accès maintenance</h3><p class="nsm">Réservé au support NOCTIS.</p><form id="mform" autocomplete="off"><input id="mcode" spellcheck="false" placeholder="code" aria-label="Code de maintenance"><button class="nbtn sm">Entrer</button></form><p id="merr" class="nsm"></p></div>`;
+  p.onclick=null;$('mcode').focus();$('mcode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('mform').requestSubmit()}});let tries=0;
+  $('mform').onsubmit=e=>{e.preventDefault();const v=$('mcode').value.trim().toLowerCase().replace(/[\s:h]/g,'');
+    if(['0312','0x0312','312'].includes(v)){click();addEv('diag');toast('Mode maintenance activé.','bad');NX.tab='diag';nxRender();return}
+    tries++;blip(110,.3,.08,'square');$('mcode').value='';$('merr').textContent=tries>=3?'Code refusé. Le code figure dans le dernier rapport d\'erreur.':'Code refusé.'}}
 function nxMsg(p){S.read.sacha=1;const L=S.sachaLog=S.sachaLog||[];if(!L.length)sachaStep(0);
   p.innerHTML=`<div class="chat" id="chat">${L.map(([w,t])=>`<p class="${w}">${esc(t)}</p>`).join('')}</div><div class="chq" id="chq"></div>`;$('chat').scrollTop=1e5;sachaChoices()}
 const SACHA=[
@@ -101,7 +133,7 @@ function sachaChoices(){const q=$('chq');if(!q)return;const st=SACHA[S.sachaAt||
 
 /* ---------- Console de diagnostic ---------- */
 let Q=Promise.resolve();
-function nxDiag(p){addEv('diag');p.innerHTML=`<div class="con"><div class="cout" id="cout"></div><form class="cin" id="cform" autocomplete="off"><span>noctis-diag&gt;</span><input id="cmd" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Commande"></form></div>`;
+function nxDiag(p){addEv('diag');p.innerHTML=`<div class="con"><div class="chd"><span>noctis-diag · tty7</span><span>mode maintenance</span></div><div class="cout" id="cout"></div><form class="cin" id="cform" autocomplete="off"><span>noctis-diag&gt;</span><input id="cmd" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Commande"></form></div>`;
   const o=$('cout');(S.conLog||[]).forEach(([t,c])=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;o.appendChild(d)});o.scrollTop=1e6;
   if(!S.conLog||!S.conLog.length)say('NOCTIS · console de diagnostic v3.1\nMode maintenance. Tape « aide ».','sys',4);
   $('cform').onsubmit=e=>{e.preventDefault();const c=$('cmd'),v=c.value;c.value='';run(v)};
@@ -191,7 +223,7 @@ function appFiles(path){const b=win('files','Dossiers',null,{w:700,h:460,cls:'fi
    '/Pièces':[['doc','rapport_brigade.txt'],S.day>=2?['doc','releve_morel.pdf']:null,S.day>=4?['doc','scelles_marchand.txt']:null].filter(Boolean),
    '/Téléchargements':[S.day>=3?['enc','samir.enc']:null,S.day>=5?['doc','note_labo.txt']:null].filter(Boolean)};
   const items=F[path]||[];
-  b.innerHTML=`<div class="fbar"><button data-p="/">⌂</button> ${esc(path)}</div><div class="fgrid">${path!=='/'?'<button class="fi" data-p="/"><span>⬆️</span>..</button>':''}${items.map(([t,n])=>t==='dir'?`<button class="fi" data-p="/${n}"><span>📁</span>${n}</button>`:t==='vic'?`<button class="fi" data-v="${n}"><span>🗂️</span>${esc(n==='clara'&&!S.ev.clara?'victime_5':VICTIMS[n].n.split(' ')[0].toLowerCase())}.fiche</button>`:`<button class="fi" data-f="${n}"><span>${t==='enc'?'🔒':'📄'}</span>${n}</button>`).join('')}</div><pre class="fview" id="fview"></pre>`;
+  b.innerHTML=`<div class="fbar"><button data-p="/" aria-label="Racine">${ic('home')}</button> ${esc(path)}</div><div class="fgrid">${path!=='/'?`<button class="fi" data-p="/">${ic('up')}..</button>`:''}${items.map(([t,n])=>t==='dir'?`<button class="fi" data-p="/${n}">${ic('files')}${n}</button>`:t==='vic'?`<button class="fi" data-v="${n}">${ic('vic')}${esc(n==='clara'&&!S.ev.clara?'victime_5':VICTIMS[n].n.split(' ')[0].toLowerCase())}.fiche</button>`:`<button class="fi" data-f="${n}">${ic(t==='enc'?'lock':'doc')}${n}</button>`).join('')}</div><pre class="fview" id="fview"></pre>`;
   b.onclick=e=>{const p=e.target.closest('[data-p]'),vv=e.target.closest('[data-v]'),f=e.target.closest('[data-f]');click();
     if(p)return appFiles(p.dataset.p);const fv=$('fview');
     if(vv){const x=VICTIMS[vv.dataset.v];fv.textContent=`FICHE · ${vv.dataset.v==='clara'&&!S.ev.clara?'victime n°5 (nom effacé du serveur)':x.n}\n${x.a} ans · ${x.c}\nDisparu·e le ${x.d}, vers 3 h 12.\nNOCTIS installé sur son ordinateur.\nCompte : ${x.id}`;return}
@@ -203,7 +235,7 @@ function appCarnet(){const b=win('carnet','Carnet d\'enquête',null,{w:720,h:520
    <section><h4>Indices (${ev.length})</h4><ul>${ev.filter(k=>EVID[k]).map(k=>`<li>${EVID[k].k?'<i>★</i> ':''}${esc(EVID[k].t)}</li>`).join('')||'<li>Rien encore.</li>'}</ul><p class="nsm">★ preuve solide pour le procureur</p></section></div>`}
 /* ---------- Fichiers police ---------- */
 function appPolice(){const b=win('police','Fichiers police · accès brigade',null,{w:600,h:420,cls:'police'});
-  b.innerHTML=`<form id="pf" class="pf"><select id="pt"><option value="immat">Immatriculation</option><option value="pers">Personne (nom)</option></select><input id="pq" placeholder="AB-123-CD ou NOM" autocomplete="off"><button>Chercher</button></form><pre id="pres">Saisis une plaque ou un nom.</pre>`;
+  b.innerHTML=`<div class="phd">${ic('police')}<div><b>Fichier central · personnes et véhicules</b><small>Accès brigade numérique, poste 7. Chaque consultation est journalisée.</small></div></div><form id="pf" class="pf"><select id="pt"><option value="immat">Immatriculation</option><option value="pers">Personne (nom)</option></select><input id="pq" placeholder="AB-123-CD ou NOM" autocomplete="off"><button>Chercher</button></form><pre id="pres">Saisis une plaque ou un nom.</pre>`;
   $('pf').onsubmit=e=>{e.preventDefault();const q=norm($('pq').value).replace(/\s/g,''),ty=$('pt').value,o=$('pres');click();S.st.cmds++;
     if(ty==='immat'){const p=q.replace(/-/g,'');if(p==='ev312os'){addEv('plate');S.known.lenoir=1;o.textContent='EV-312-OS · berline noire\nTitulaire : CABINET V.L. SARL\nGérant : LENOIR Victor\nAdresse : 14, rue des Tanneurs\nSignalée : stationnements nocturnes répétés (Lyon, Lille, Marseille…)';return}
       if(p==='dk551pn'){addEv('pons_car');S.known.pons=1;o.textContent='DK-551-PN · Peugeot 308 grise\nTitulaire : PONS Gérard, 67 ans\nAdresse : en face de ton immeuble\nAucun signalement.';return}
@@ -212,9 +244,10 @@ function appPolice(){const b=win('police','Fichiers police · accès brigade',nu
     o.textContent=({lenoir:'LENOIR Victor, 52 ans\nMédecin du sommeil. Cabinet V.L., 14 rue des Tanneurs.\nDeux plaintes classées : « comportement intrusif » (patientes).\nVéhicule : berline noire EV-312-OS.',julien:'FERRAND Julien, 36 ans\nRésidence : Montréal (Canada) depuis août.\nMain courante : messages insultants (sept.).',theo:'MARCHAL Théo, 28 ans\nTechnicien, NOCTIS SAS. Aucun antécédent.',delorme:'DELORME Marc, 45 ans\nJournaliste, Courrier de l\'Est. Carte de presse n°11 873.',pons:'PONS Gérard, 67 ans, retraité.\nVéhicule : Peugeot 308 grise DK-551-PN.',sacha:'ROY Sacha, 29 ans\nInfirmière de nuit, sans emploi depuis juin.\nDernier employeur : Cabinet V.L. SARL.'})[s]||'Aucune fiche.';
     if(s==='lenoir'){S.known.lenoir=1;addEv('plate_owner')}if(s==='julien')addEv('julien_geo');if(s==='sacha')addEv('sacha_pay');if(s&&s!=='lenoir')S.known[s]=1}}
 /* ---------- Rapport au procureur ---------- */
-function appRapport(){const b=win('rapport','Rapport au procureur',null,{w:560,h:520,cls:'rap'});if(S.acc){b.innerHTML=`<p>Rapport transmis. Suspect : <b>${esc(S.acc==='self'?N():SUSPECTS[S.accName]?SUSPECTS[S.accName].n:S.accName)}</b>.</p><p>Il ne te reste qu'à aller dormir.</p>`;return}
+const rHead=()=>`<div class="rhd">${ic('rapport')}<div><b>Rapport d'enquête</b><small>À l'attention du procureur · brigade numérique</small></div><span class="rno">N° 2026-0312</span></div>`;
+function appRapport(){const b=win('rapport','Rapport au procureur',null,{w:580,h:560,cls:'rap'});if(S.acc){b.innerHTML=`<div class="rpaper">${rHead()}<p>Suspect désigné : <b>${esc(S.acc==='self'?N():SUSPECTS[S.accName]?SUSPECTS[S.accName].n:S.accName)}</b>.</p><p>Il ne te reste qu'à aller dormir.</p><div class="rsig"><span>Signé : ${esc(N())}</span><span>Jour ${S.day}</span></div><span class="bigstamp">Transmis</span></div>`;return}
   const sus=Object.keys(SUSPECTS).filter(k=>S.known[k]);
-  b.innerHTML=`<p>Un seul nom. Le procureur ne relira pas.</p><form id="rf">${sus.map(k=>`<label class="rs"><input type="radio" name="s" value="${k}"> ${esc(SUSPECTS[k].n)}</label>`).join('')}<label class="rs"><input type="radio" name="s" value="other"> Autre : <input id="rother" autocomplete="off"></label><p class="nsm">Preuves solides au dossier : ${keyCount()}/${KEY_EVID.length}</p><button class="go">Transmettre</button></form>`;
+  b.innerHTML=`<div class="rpaper">${rHead()}<p>Un seul nom. Le procureur ne relira pas.</p><form id="rf">${sus.map(k=>`<label class="rs"><input type="radio" name="s" value="${k}"> ${esc(SUSPECTS[k].n)}</label>`).join('')}<label class="rs"><input type="radio" name="s" value="other"> Autre : <input id="rother" autocomplete="off"></label><div class="rsig"><span>Signé : ${esc(N())}</span><span>Preuves solides : ${keyCount()}/${KEY_EVID.length}</span></div><button class="stampbtn">Transmettre</button></form></div>`;
   $('rother').addEventListener('focus',()=>{b.querySelector('[value=other]').checked=true});
   if(S.day===6&&once('auto'))setTimeout(()=>{const f=$('rother');if(!f)return;b.querySelector('[value=other]').checked=true;let i=0;const txt=N();toast('Je t\'aide.','bad');const iv=setInterval(()=>{if(!$('rother')||i>=txt.length){clearInterval(iv);return}f.value=txt.slice(0,++i);click()},300)},20000);
   $('rf').onsubmit=e=>{e.preventDefault();const s=(b.querySelector('[name=s]:checked')||{}).value;if(!s)return;let name=s==='other'?$('rother').value.trim():s;if(!name)return;
@@ -223,7 +256,7 @@ function appRapport(){const b=win('rapport','Rapport au procureur',null,{w:560,h
     if(!S.acc){if(name==='lenoir')S.acc='lenoir';else{S.acc='wrong';S.accName=name}}save();
     if(S.acc==='self'){toast('Merci. Je n\'avais plus qu\'une ligne à remplir.','bad');setTimeout(()=>bump(100),1500)}else{toast(S.acc==='lenoir'?`Tu crois que ça change quelque chose, ${N()} ?`:'Bon choix. Pour moi.','bad')}appRapport()}}
 function appTrash(){const b=win('trash','Corbeille',null,{w:460,h:300});if(S.day<3){b.innerHTML='<p class="nsm">La corbeille est vide.</p>';return}
-  b.innerHTML='<div class="fgrid"><button class="fi" id="nopen"><span>📄</span>ne_pas_ouvrir.txt</button></div><pre class="fview" id="tv"></pre>';$('nopen').onclick=()=>{$('tv').textContent=`Je t'ai vu·e ouvrir la corbeille, ${N()}.\nTu jettes quelque chose ?`;bump(2)}}
+  b.innerHTML=`<div class="fgrid"><button class="fi" id="nopen">${ic('doc')}ne_pas_ouvrir.txt</button></div><pre class="fview" id="tv"></pre>`;$('nopen').onclick=()=>{$('tv').textContent=`Je t'ai vu·e ouvrir la corbeille, ${N()}.\nTu jettes quelque chose ?`;bump(2)}}
 
 /* ---------- Événements du bureau ---------- */
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o&&!$('pc').hidden){$('startm').hidden=true;click();openApp(o.dataset.open)}const f=e.target.closest('[data-focus]');if(f)focusWin(f.dataset.focus)});
