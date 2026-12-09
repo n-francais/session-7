@@ -1,0 +1,4 @@
+.venv-tts/
+*.onnx
+*.onnx.json
+.DS_Store

@@ -1,25 +1,27 @@
 # Session 7
 
-Un court jeu d'horreur textuel jouable dans le navigateur (6 à 10 minutes, deux fins).
+Un jeu d'horreur d'enquête jouable dans le navigateur. Six personnes ont disparu après avoir installé NOCTIS, une application d'aide au sommeil. Pendant six nuits, le joueur fouille son bureau en 3D à la première personne, puis s'assied à un faux ordinateur pour enquêter dans l'application, les mails, les fichiers et une console aux commandes libres. Au septième jour, le dossier porte son nom. Le jeu a six fins.
 
-Le joueur tape des commandes dans un terminal à phosphore vert, lit les journaux de six disparus et cherche les trois mots qui ferment la session pendant qu'une jauge de synchronisation monte.
-
-Le terminal réagit à ce que le navigateur sait du joueur : heure, ville d'après le fuseau, appareil, écran, batterie, langues, vitesse de frappe, onglets. Aucune donnée ne quitte l'appareil ; l'écran de fin révèle tout ce qui a été lu.
+Le jeu réagit à ce que le navigateur sait du joueur : heure, ville d'après le fuseau, appareil, écran, batterie, langues, vitesse de frappe. Aucune donnée ne quitte l'appareil ; l'écran de fin révèle tout ce qui a été lu.
 
 ## Technique
 
-- Un seul `index.html` en HTML/CSS/JS natifs, sans framework, ni backend, ni build.
-- Sons générés en Web Audio.
-- `localStorage` seulement pour les visites et les fins.
+- HTML, CSS et JS natifs, sans build : `index.html` et `js/` (`core`, `story`, `office`, `pc`, `main`).
+- Bureau 3D avec Three.js 0.147 (CDN jsdelivr), rendu PBR et post-traitement.
+- Modèles et textures CC0 de Poly Haven. Les modèles sont des glTF dont la géométrie est intégrée au fichier `.json`.
+- Voix synthétisées avec Piper (TTS libre), effet répondeur en Web Audio. Bruitages CC0.
+- `localStorage` (clé `s7v5`) pour la sauvegarde et les fins trouvées.
+
+Crédits et licences : `assets/CREDITS.md`, `assets/voice/CREDITS.md`, `assets/sfx/CREDITS.md`.
 
 ## Lancer en local
-
-Ouvrir `index.html` dans un navigateur, ou :
 
 ```bash
 npx serve .
 ```
 
+Le premier chargement est lourd (environ 70 Mo de modèles et de textures).
+
 ## Déploiement
 
-Site statique servi tel quel par Vercel.
+Site statique servi tel quel par Vercel, déployé automatiquement depuis `main`.
