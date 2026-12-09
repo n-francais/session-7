@@ -5,11 +5,11 @@ const SFX={};
 async function sfx(k,v=.6,o={}){initAudio();if(!AC)return;try{if(SFX[k]===undefined){SFX[k]=null;const r=await fetch(`assets/sfx/${k}.mp3`);if(r.ok)SFX[k]=await AC.decodeAudioData(await r.arrayBuffer())}const b=SFX[k];if(!b)return;
   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=v;let n=s;if(o.lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;n=s.connect(f)}n.connect(g).connect(master);s.start(AC.currentTime+(o.at||0));return new Promise(r=>{s.onended=r;setTimeout(r,(b.duration+(o.at||0))*1000+100)})}catch(e){}}
 async function doorKnock(n=3){for(let i=0;i<n;i++){sfx('porte_coup_0'+(1+i%3),.9,{lp:1400});await sleep(520)}if(!SFX.porte_coup_01)knock(n)}
-function addEv(k){if(!k||S.ev[k])return false;S.ev[k]=1;if(EVID[k]){if(S.mode==='pc'&&k!=='diag')toast('Carnet : '+EVID[k].t.slice(0,90)+(EVID[k].t.length>90?'…':''),'ev',5000);blip(880,.2,.05);blip(1320,.25,.03,'sine',.1)}
+function addEv(k){if(!k||S.ev[k])return false;S.ev[k]=1;if(EVID[k]){if(S.mode==='pc'&&k!=='diag')toast(EVID[k].t.slice(0,110)+(EVID[k].t.length>110?'…':''),'ev',5000);blip(880,.2,.05);blip(1320,.25,.03,'sine',.1)}
   if(['card','ordo','plate','ines','admin_in'].includes(k))S.known.lenoir=1;if(WM.wins.carnet)appCarnet();save();return true}
 async function briefing(){show('brief');
   await typeInto($('bstory'),`${N()}, brigade numérique, 21 h 50.\n\nSix personnes ont disparu en trois mois, dans six villes. Aucun corps, aucune effraction : leurs portes étaient déverrouillées. Sur leurs six ordinateurs, la même application de sommeil, NOCTIS.\n\nTa mission : créer un compte NOCTIS sous couverture depuis le PC du bureau, et observer de l'intérieur. Six nuits. Le septième jour, le procureur attend un nom.\n\nPersonne ne te dira quoi chercher. Fouille, lis, recoupe.`,14);
-  $('files').innerHTML=Object.keys(VICTIMS).map((k,i)=>{const x=VICTIMS[k];return`<div class="file" style="animation-delay:${i*.15}s"><div class="ph">${x.n[0]==='['?'?':esc(x.n[0])}</div><div><b>${esc(x.n)}</b>${x.a} ans · ${esc(x.c)}<br>Disparu·e le ${esc(x.d)}<br>NOCTIS installé</div><span class="st">DISPARU·E</span></div>`}).join('');
+  $('files').innerHTML=Object.keys(VICTIMS).map((k,i)=>{const x=VICTIMS[k];return`<div class="file" style="animation-delay:${i*.15}s"><div class="ph"><i></i><small>n° ${i+1}</small></div><div><b>${esc(x.n)}</b>${x.a} ans · ${esc(x.c)}<br>Disparu·e le ${esc(x.d)}<br>NOCTIS installé</div><span class="st">DISPARU·E</span></div>`}).join('');
   $('bgo').hidden=false;$('bgo').focus()}
 function startDay(){S.el=0;S.syncAtDawn=S.sync;S.running=true;S.inSum=false;S.confirmSleep=0;S.events={};paintSync();save();office()}
 /* messages d'accueil de NOCTIS à chaque connexion (utilisent ce que le navigateur sait) */
@@ -26,10 +26,10 @@ function endDay(){if(S.inSum||S.over)return;S.inSum=true;S.running=false;closeAl
   if(S.day>=6)return day7();
   const d=S.day,gain=Math.round(S.sync-S.syncAtDawn),L=LEARN[d-1]();const today=Object.keys(S.ev).filter(k=>EVID[k]&&S.evDay&&S.evDay[k]===d);
   const qs=QUEST.filter(q=>q.d<=d);
-  $('sumc').innerHTML=`<h2>Fin du jour ${d}</h2><p>${d===1?'Tu t\'endors devant l\'écran, sans t\'en rendre compte. NOCTIS, lui, ne dort pas.':'3 h 12. L\'écran s\'éteint tout seul.'}</p><div class="sum">
-   <div><h4>Synchronisation</h4><div class="n ${S.sync>=60?'hot':''}">${Math.floor(S.sync)} %</div><p class="meta">+${gain} % aujourd'hui. À 100 %, NOCTIS sait tout de toi.</p></div>
-   <div><h4>Ton enquête</h4><ul>${qs.length?qs.map(q=>`<li>${q.ok.some(k=>S.ev[k])?'✓':'…'} ${esc(q.q)}</li>`).join(''):'<li>Compte créé. Rien d\'anormal. Pour l\'instant.</li>'}</ul><p class="meta">Preuves solides : ${keyCount()}/${KEY_EVID.length}</p></div>
-   <div><h4>Ce que NOCTIS a appris sur toi</h4><ul>${L.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></div>
+  $('sumc').innerHTML=`<div class="shd"><h2>Fin du jour ${d}</h2><p>${d===1?'Tu t\'endors devant l\'écran, sans t\'en rendre compte. NOCTIS, lui, ne dort pas.':'3 h 12. L\'écran s\'éteint tout seul.'}</p></div><div class="sum">
+   <div class="sring"><div class="ring ${S.sync>=60?'hot':''}" style="--p:${Math.floor(S.sync)}"><b>${Math.floor(S.sync)} %</b><small>synchronisé·e</small></div><p class="meta">+${gain} % cette nuit. À 100 %, NOCTIS sait tout de toi.</p></div>
+   <div class="sq"><h4>Ton enquête</h4><ul>${qs.length?qs.map(q=>`<li>${q.ok.some(k=>S.ev[k])?'✓':'…'}&nbsp;${esc(q.q)}</li>`).join(''):'<li>Compte créé. Rien d\'anormal. Pour l\'instant.</li>'}</ul><p class="meta">Preuves solides : ${keyCount()}/${KEY_EVID.length}</p></div>
+   <div class="sl"><h4>Ce que NOCTIS a appris sur toi</h4><ul>${L.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></div>
    <button class="go" id="next">Nuit suivante · jour ${d+1}</button>`;
   show('sum');S.day=d+1;S.syncAtDawn=S.sync;save();blip(40,3,.2,'sawtooth');$('next').onclick=()=>blackThen(startDay);$('next').focus()}
 function closeAll(){for(const id in WM.wins)closeWin(id);$('pc').hidden=true;$('office').hidden=true;O.on=false}
@@ -44,11 +44,11 @@ async function day7(why){if(S.over)return;if(why==='door')S.endDoor=true;S.over=
   const J=[`JOURNAL DE BORD · ${N()}`,`Jour 1, ${S.st.first||heure()}. Connexion${D.city?' depuis '+D.city:''}, sur ${D.os}. ${S.account&&S.account.alone?'Vit seul·e. Il l\'a dit lui-même.':'Dit ne pas vivre seul·e. Mentait.'}`,`Jour 2. Écran ${D.scr}, ${D.br}. Lit vite. Relit les passages sur les portes.`,(cps()?`Jour 3. Tape à ${cps()} touches par seconde.`:'Jour 3. Tape lentement, avec soin.')+(S.st.bs?` A hésité ${S.st.bs} fois.`:' N\'hésite jamais.'),`Jour 4. ${D.bat?'Batterie à '+D.bat.lvl+' %.':'Machine à '+(D.cores||'?')+' cœurs.'} ${S.events.k4open===false?'A entendu frapper. N\'a pas ouvert.':'Reste tard.'}`,`Jour 5. A quitté l'écran ${S.st.awayN} fois. Personne n'est venu.`,`Jour 6. Parle ${langs().join(', ')}. Préfère ${D.dark?'le noir':'la lumière'}.`,last].slice(0,K==='door'?S.day+1:8);if(K==='door')J.push(last);
   await typeInto(f.querySelector('.log'),J.join('\n'),18);if(E.cls){blip(36,5,.3,'sawtooth');if(AC)setG(nG,.25,.6)}
   await sleep(1400);const b=document.createElement('button');b.className='go';b.textContent='Ce que NOCTIS savait vraiment';b.onclick=finale;$('d7f').appendChild(b);b.focus()}
-function finale(){if(AC)setG(nG,0,1);const c=$('endc'),K=S.endK||endKey(),E=ENDS[K],got=ls.ends||{},n=END_ORDER.filter(k=>got[k]).length;c.className='card '+E.cls;
+function finale(){if(AC)setG(nG,0,1);const c=$('endc'),K=S.endK||endKey(),E=ENDS[K],got=ls.ends||{},n=END_ORDER.filter(k=>got[k]).length;c.className='card wide '+E.cls;
   const hint={dawn:'Accuse le bon nom avec au moins 8 preuves solides.',good:'Accuse le bon nom.',wrong:'Accuse quelqu\'un d\'autre.',bad:'N\'envoie aucun rapport.',sync:'Laisse NOCTIS te connaître… entièrement.',door:'Quand on frappe, ouvre.'};
-  c.innerHTML=`<h2>Fin : ${E.t}</h2><p>${esc(E.p())}</p><p>Tout ce que NOCTIS savait de toi, ton navigateur le lui a donné. Rien n'a quitté ton appareil.</p><ul>${profile().slice(1).map(l=>'<li>'+esc(l)+'</li>').join('')}</ul>
-   <div class="endsg">${END_ORDER.map(k=>`<div class="${got[k]?'got':''}"><b>${got[k]?ENDS[k].t:'???'}</b><small>${got[k]?'trouvée':esc(hint[k])}</small></div>`).join('')}</div><p class="meta">Fins trouvées : ${n}/6</p>
-   <button class="go" id="again">Nouvelle enquête</button><details class="cred"><summary>Crédits</summary><p class="meta">Modèles 3D et textures : Poly Haven (CC0). Sons : OpenGameArt, looneybits, qubodup, alxl, rubberduck (CC0). Voix générées avec Piper : « siwis » (SIWIS, University of Edinburgh, CC BY 4.0), « pierre » (UPMC, CC BY-SA 4.0), « tom » (Tjiho, AGPLv3).</p></details>`;
+  c.innerHTML=`<div class="endg"><div class="endmain"><p class="ek">Fin ${END_ORDER.indexOf(K)+1} sur 6</p><h2>${E.t}</h2><p>${esc(E.p())}</p><p>Tout ce que NOCTIS savait de toi, ton navigateur le lui a donné. Rien n'a quitté ton appareil.</p><button class="go" id="again">Nouvelle enquête</button></div>
+   <div class="file me endfile"><span class="st">${E.st}</span><b>Ce que NOCTIS savait</b><ul>${profile().slice(1).map(l=>'<li>'+esc(l)+'</li>').join('')}</ul></div></div>
+   <div class="endsg">${END_ORDER.map(k=>`<div class="${got[k]?'got':''}"><b>${got[k]?ENDS[k].t:'???'}</b><small>${got[k]?'trouvée':esc(hint[k])}</small></div>`).join('')}</div><p class="meta">Fins trouvées : ${n}/6</p><details class="cred"><summary>Crédits</summary><p class="meta">Modèles 3D et textures : Poly Haven (CC0). Sons : OpenGameArt, looneybits, qubodup, alxl, rubberduck (CC0). Voix générées avec Piper : « siwis » (SIWIS, University of Edinburgh, CC BY 4.0), « pierre » (UPMC, CC BY-SA 4.0), « tom » (Tjiho, AGPLv3).</p></details>`;
   show('end');$('again').onclick=()=>location.reload();$('again').focus()}
 
 /* ---------- Interruptions du jour 4 (et quelques autres) ---------- */
