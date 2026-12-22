@@ -82,7 +82,7 @@ function boardDraw(c){const g=c.getContext('2d'),W=c.width,H=c.height,d=S.day;
   if(sp.julien)thread(vp[0],sp.julien);if(sp.theo)[0,2].forEach(i=>thread(vp[i],sp.theo));if(sp.delorme)thread(vp[1],sp.delorme);if(sp.sacha)thread(vp[5],sp.sacha);if(sp.lenoir)vp.forEach(v=>thread(v,sp.lenoir,'#e01010'));
   /* papiers et post-it selon les jours et les découvertes */
   if(S.ev.vl_pay)clip(40,930,'RELEVÉ · MOREL',['Cabinet V.L.','−45 € / mois'],-.05);
-  if(S.ev.samir)clip(380,960,'samir.enc',['SUJET 3','VISITE : 4 nov.','SUJET 7 : en préparation'],.04);
+  if(S.ev.samir)clip(380,960,'NOTES DE SAMIR',['SUJET 3','VISITE : 4 nov.','SUJET 7 : en préparation'],.04);
   if(S.ev.plate)clip(720,950,'BERLINE',['EV-312-OS','Cabinet V.L. SARL'],-.03);
   note(1450,60,d<3?'Tous insomniaques ?':'Tous insomniaques. Tous seuls. Même médecin ?',undefined,.04);
   if(S.ev.tanneurs)note(1720,330,'OSSIAN. Rue des Tanneurs. Des lits ???','#f7b3c2',-.06);
@@ -90,27 +90,32 @@ function boardDraw(c){const g=c.getContext('2d'),W=c.width,H=c.height,d=S.day;
   if(S.ev.car)note(1080,950,'Berline noire en bas. Depuis le jour 3.','#f3e27a',.03,230);
   if(d>=6){pola(1800,1060,N(),{red:1,pin:'#d23a2a'},.08);g.fillStyle='#a3261c';g.font='40px Caveat';g.fillText('7',1880,960)}
 }
-function isCleared(k){return({julien:'julien_geo',theo:'theo_conf',delorme:'delorme_clear',pons:'pons_car',sacha:'sacha_pay'})[k]&&S.ev[({julien:'julien_geo',theo:'theo_conf',delorme:'delorme_clear',pons:'pons_car',sacha:'sacha_pay'})[k]]}
+const CLEARED={julien:'julien_geo',theo:'theo_conf',delorme:'delorme_clear',pons:'pons_car',sacha:'sacha_pay'};
+const isCleared=k=>!!S.ev[CLEARED[k]];
 
 /* ---------- Objets du bureau : enquête et vie privée ---------- */
 const WIN=['La rue est vide. La pluie tombe sur le lampadaire.','La rue est vide. Il pleut toujours. Le lampadaire grésille.','Une berline noire est garée sous le lampadaire. Moteur éteint. Personne ne descend.',
- 'La berline est toujours là. Quelqu\'un est assis à l\'intérieur. Tu arrives à lire la plaque : EV-312-OS.','La berline n\'est plus là. À sa place, une Peugeot grise, plaque DK-551-PN. Un homme en sort et lève les yeux vers ta fenêtre. Ton voisin d\'en face.','La rue est vide. Il reste une place sèche sous le lampadaire, et des traces de pas qui vont jusqu\'à ton immeuble.'];
-const VM={3:{k:'j3_journaliste',t:'Message de Marc Delorme, journaliste. Il veut te parler de NOCTIS.',ev:'delorme',sus:'delorme'},4:{k:'j4_repondeur',t:'Un message reçu à 3 h 12. Une respiration. Puis : « Tu dors ? »',ev:'voice'},5:{k:'j5_voisin',t:'Ton voisin d\'en face, Gérard Pons. Il voit ta lumière toute la nuit.',sus:'pons'},6:{k:'j6_repondeur',t:'« Il est trois heures douze. Laisse la porte ouverte cette nuit. »'}};
+ ()=>!S.ch.plaque?'La rue est vide. Tout l\'immeuble est dans le noir, sauf le lampadaire d\'en face.':S.ch.plaque==='look'?'La berline est toujours là, plaque EV-312-OS. L\'homme au volant ne te quitte pas des yeux.':'Une berline noire, phares éteints. D\'ici, en restant caché, tu ne vois pas la plaque.','La berline n\'est plus là. À sa place, une Peugeot grise, plaque DK-551-PN. Un homme en sort et lève les yeux vers ta fenêtre. Ton voisin d\'en face.',()=>danger()>=2?'La berline est garée juste devant ta porte. La portière est ouverte. Il n\'y a personne au volant.':'La rue est vide. Il reste une place sèche sous le lampadaire, et des traces de pas qui vont jusqu\'à ton immeuble.'];
+const VM={4:{k:'j4_repondeur',t:'Un message reçu à 3 h 12. Une respiration. Puis : « Tu dors ? »',ev:'voice'},5:{k:'j5_voisin',t:'Ton voisin d\'en face, Gérard Pons. Il voit ta lumière toute la nuit.',sus:'pons'},6:{k:'j6_repondeur',t:'« Il est trois heures douze. Laisse la porte ouverte cette nuit. »'}};
 const ROOM=[
  {id:'board',from:1,t:'Tableau d\'enquête',txt:()=>S.day>=6?`Quelqu'un a punaisé une septième photo, en rouge. Toi, endormi·e, prise de nuit. Au dos : « ${N()} ».`:S.day===1?'Six visages, six villes. Au feutre : « Tous insomniaques ? » Tu l\'enrichiras au fil de l\'enquête.':'Le tableau grandit avec ce que tu trouves. Les suspects innocentés sont barrés.',ev:()=>S.day>=6?'seventh':null},
  {id:'rapport',from:1,t:'Rapport de la brigade',txt:()=>'Six disparitions en trois mois, aucun corps. Un seul point commun : NOCTIS. Au crayon, dans la marge : « Qui leur a conseillé ce logiciel ? »',ev:()=>'brief'},
  {id:'releve',from:2,t:'Relevé bancaire d\'Adrien',txt:()=>'Relevé d\'Adrien Morel. Chaque mois, 45 € prélevés par « Cabinet V.L. · médecine du sommeil ». Depuis septembre.',ev:()=>'vl_pay'},
- {id:'window',from:1,t:'Fenêtre',view:[[-3.2,1.66,.5],[-4.6,.95,.5]],txt:()=>WIN[S.day-1],ev:()=>S.day===3?'car':S.day===4?'plate_seen':S.day===5?'pons_seen':null},
- {id:'repondeur',from:3,t:'Répondeur',p:()=>'Écouter le répondeur',txt:()=>VM[S.day]?VM[S.day].t:'Aucun nouveau message.',act:'voicemail'},
- {id:'scelles',from:4,t:'Carton de scellés',txt:()=>'Les affaires de Jo Marchand. Un carnet dont chaque ligne est écrite de droite à gauche, et un petit miroir de poche. Jo voulait qu\'on lise son journal à l\'envers.'},
+ {id:'window',from:1,t:'Fenêtre',view:[[-3.2,1.66,.5],[-4.6,.95,.5]],txt:()=>{const w=WIN[S.day-1];return typeof w==='function'?w():w},ev:()=>S.day===3?'car':S.day===5?'pons_seen':null},
+ {id:'fixe',from:1,t:'Téléphone fixe',p:()=>S.calls[S.day]?'Rappeler Morane':'Décrocher : Morane appelle',act:'fixe'},
+ {id:'tel',from:2,t:'Téléphone sous scellé',p:()=>'Fouiller le téléphone de '+(S.day===5&&!S.tel.clara?'la victime 5':TEL[telToday()[0]].real||TEL[telToday()[0]].n),act:'tel'},
+ {id:'tel2',from:3,when:()=>S.day===3||S.day===6&&S.ch.sacha==='report',t:'Second téléphone',p:()=>'Fouiller le téléphone de '+(S.day===3?'Samir':'Sacha'),act:'tel2'},
+ {id:'enveloppe',from:4,when:()=>S.day===4&&S.ch.delorme==='share',t:'Enveloppe de Delorme',txt:()=>'« Comme promis. M.D. » Une photo prise devant chez Léa : une berline noire, plaque EV-312-OS. Morane peut chercher à qui elle est.',ev:()=>'photo_b'},
+ {id:'repondeur',from:4,t:'Répondeur',p:()=>'Écouter le répondeur',txt:()=>VM[S.day]?VM[S.day].t:'Aucun nouveau message.',act:'voicemail'},
+ {id:'scelles',from:4,t:'Carton de scellés',txt:()=>'Les affaires de Jo Marchand : une clé, un ticket de train et un petit miroir de poche. Sur le couvercle : « Je n\'écris plus à l\'endroit. »'},
  {id:'journal',from:3,t:'Le Courrier de l\'Est',txt:()=>'Article signé Marc Delorme : « NOCTIS, l\'appli qui veille sur vos nuits ». Publié le 25 octobre, après Léa. Son article sur Samir est daté du 10 novembre. Il arrive toujours après.',ev:()=>S.ev.delorme?'delorme_clear':null,sus:'delorme'},
- {id:'card',from:5,t:'Carte sous la porte',txt:()=>'Glissée sous la porte pendant que tu étais à l\'ordinateur : « Dr V. Lenoir · Médecine du sommeil · rue des Tanneurs ». Le carton est encore froid.',ev:()=>'card',sus:'lenoir'},
+ {id:'card',from:5,t:'Carte sous la porte',txt:()=>'Glissée sous la porte pendant la nuit : « Dr V. Lenoir · Médecine du sommeil · rue des Tanneurs ». Le carton est encore froid.',ev:()=>'card',sus:'lenoir'},
  {id:'clock',from:1,t:'Horloge',txt:()=>`Elle indique ${heure()}. L'heure exacte, chez toi. Pas celle de la nuit dans le jeu.`},
- {id:'door',from:6,t:'Porte',p:()=>O.doorAsk?'Ouvrir la porte':'Écouter à la porte',act:'door'},
+ {id:'door',from:4,when:()=>S.day!==5,t:'Porte',p:()=>S.day===4?S.bolt?'Retirer le verrou':'Pousser le verrou':O.doorAsk?'Ouvrir la porte':'Écouter à la porte',act:'door'},
  /* vie privée */
  {id:'photo',from:1,t:'Photo encadrée',txt:()=>S.day>=6?'Ce n\'est plus la même photo. C\'est toi, endormi·e dans ton lit, prise depuis l\'intérieur de ta chambre.':'Toi et ta sœur Camille, l\'été dernier, au bord d\'un lac. Tu souris. À l\'époque, tu dormais encore.'},
  {id:'carnet',from:1,t:'Ton carnet de sommeil',txt:()=>S.day>=3?'« Nuit 41 : 2 h de sommeil. Nuit 42 : réveil à 3 h 12. Nuit 43 : 3 h 12. » Plus bas, une écriture qui n\'est pas la tienne : « Nuit 44 : tu as bien dormi. »':'Ton écriture : « Nuit 38 : 2 h de sommeil. Nuit 41 : réveil à 3 h 12 sans raison. Le docteur dit d\'essayer une appli. »'},
- {id:'portable',from:1,t:'Ton téléphone',txt:()=>S.day>=3?`Un SMS de ta mère : « Tu dors un peu ? » Et un numéro masqué, reçu à 3 h 12 : « Bonne nuit, ${N()}. »`:'Un SMS de ta mère : « Tu dors un peu ? Tu as l\'air épuisé·e au téléphone. » Tu n\'as pas répondu.'},
+ {id:'portable',from:1,t:'Ton téléphone',p:()=>'Regarder ton téléphone',act:'moi',txt:()=>''},
  {id:'factures',from:2,t:'Factures',txt:()=>S.day>=3?'Électricité : impayée. Et une facture NOCTIS Premium à ton nom : « offert par le Cabinet V.L. ». Elle date de septembre. Tu as créé ton compte il y a trois jours.':'Électricité, deuxième relance. Loyer. Une enveloppe NOCTIS que tu n\'as pas encore ouverte.',ev:()=>S.day>=3?'old_acc':null},
  {id:'pv',from:3,t:'PV de stationnement',txt:()=>`Un PV à ton nom : rue des Tanneurs, le 14 septembre, 18 h 40. Tu ne te souviens pas d'y être allé·e.`,ev:()=>'pv'},
  {id:'manteau',from:4,t:'Ton manteau',txt:()=>'Dans la poche, une ordonnance pliée en quatre. « Dr V. Lenoir, médecine du sommeil. Patient : '+N()+'. Zolpidem 10 mg. 12 septembre. » Et une carte de rendez-vous : « Prochain rendez-vous : jour 7, 3 h 12. »',ev:()=>'ordo',sus:'lenoir'},
@@ -208,13 +213,18 @@ function initOffice(onProgress){if(T3)return Promise.resolve(true);try{
   add(new T.SphereGeometry(.03,12,8),plast,-.62,DY+.01,-2.36).scale.set(1,.5,1.5);
   /* téléphone fixe + répondeur */
   const phone=new T.Group();const pk=new T.MeshStandardMaterial({color:0x151617,roughness:.35,envMapIntensity:.6});box(.2,.07,.16,pk,0,.035,0,{p:phone});add(new T.CapsuleGeometry?new T.CapsuleGeometry(.025,.17,4,8):new T.CylinderGeometry(.025,.025,.2,8),pk,0,.095,0,{p:phone,rz:Math.PI/2});
-  const led=add(new T.SphereGeometry(.008,8,6),new T.MeshBasicMaterial({color:0xff2020}),.07,.072,.065,{p:phone,cast:false});phone.position.set(-.45,DY,-2.66);sc.add(phone);reg('repondeur',phone);
+  const led=add(new T.SphereGeometry(.008,8,6),new T.MeshBasicMaterial({color:0xff2020}),.07,.072,.065,{p:phone,cast:false});phone.position.set(-.45,DY,-2.66);sc.add(phone);reg('fixe',phone);
   /* papiers sur le bureau */
   reg('rapport',paper('RAPPORT · BRIGADE NUMÉRIQUE',['Objet : disparitions inexpliquées','Six disparitions, six villes.','Aucun corps retrouvé.','Point commun : NOCTIS.','!Qui leur a conseillé ce logiciel ?'],-1.82,DY+.002,-2.2,{rz:.08,stamp:'CONFIDENTIEL',head:'DIRECTION RÉGIONALE · POLICE JUDICIAIRE',ref:'Réf. BN-2025-1187 · transmis le 02/12',logo:'BN',small:['Lille, Lyon, Nantes, Marseille, Strasbourg, Rennes.','Victimes de 24 à 41 ans, vivant seules, insomniaques.','Aucune effraction : portes retrouvées déverrouillées.','Pièces jointes : 6 fiches, 6 relevés NOCTIS.'],sig:'Cdt A. Ferrer',staple:true,stain:true}));
   const fact=new T.Group();sc.add(fact);[[0,0,.1],[.03,.01,-.2]].forEach(([dx,dz,rz],i)=>paper(i?'EDF · 2e RELANCE':'NOCTIS PREMIUM',i?['Montant dû : 214,60 €','Échéance dépassée']:['Abonnement : 0,00 €','Offert par : Cabinet V.L.','Depuis le : 12/09'],dx,.002+i*.001,dz,{rz,p:fact,w:.19,h:.25,bg:i?'#f1eee6':'#e7ecf4',...(i?{head:'EDF · Service clients particuliers',ref:'Réf. client 6 0412 887 553',small:['Consommation : 1 284 kWh (relevé estimé)','Sans paiement sous 8 jours, votre puissance pourra être réduite.'],stamp:'RELANCE',foot:'edf.fr · 09 69 32 15 15'}:{head:'NOCTIS SAS · veille sur vos nuits',ref:'Facture n° NX-0912-7731',logo:'☾',small:['Formule Premium : suivi du sommeil 24 h/24.','Partage des données avec votre médecin : ACTIVÉ.','Prochain prélèvement : aucun.'],foot:'Retournez la page pour les conditions.'})}));fact.position.set(-.42,DY,-2.14);reg('factures',fact);
   const pv=paper('AVIS DE CONTRAVENTION',['Lieu : rue des Tanneurs','Date : 14/09, 18 h 40','Stationnement gênant · 35 €'],-.14,DY+.002,-2.18,{w:.12,h:.17,rz:-.25,bg:'#f6f0c8',ts:30,fs:26,head:'RÉPUBLIQUE FRANÇAISE',ref:'N° 2025-0914-00731',small:['Véhicule : voir au verso.','Agent verbalisateur n° 4471.'],foot:'ANTAI · à régler sous 45 jours',nofold:true});reg('pv',pv);
   /* portable perso */
   const mob=new T.Group();box(.075,.012,.15,new T.MeshStandardMaterial({color:0x111111,roughness:.3,metalness:.4}),0,.006,0,{p:mob});const mobS=add(new T.PlaneGeometry(.065,.135),new T.MeshBasicMaterial({color:0x0a0a0a}),0,.0125,0,{rx:-Math.PI/2,cast:false,p:mob});mob.position.set(-1.55,DY,-2.48);mob.rotation.y=.4;sc.add(mob);reg('portable',mob);
+  /* téléphones des disparus, sous scellé transparent */
+  const bagM=new T.MeshStandardMaterial({color:0xdfe8ea,transparent:true,opacity:.28,roughness:.12,envMapIntensity:1.2,depthWrite:false}),tagM=new T.MeshStandardMaterial({map:ctex(cnv(256,64,(g,w,h)=>{g.fillStyle='#c3291e';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='700 36px "Stardos Stencil",Impact,sans-serif';g.textAlign='center';g.fillText('SCELLÉ',w/2,46)})),roughness:.6});
+  const mkTel=(id,x,z,ry)=>{const g=new T.Group();box(.08,.012,.16,new T.MeshStandardMaterial({color:0x101114,roughness:.25,metalness:.4}),0,.008,.008,{p:g});const s=add(new T.PlaneGeometry(.07,.145),new T.MeshBasicMaterial({color:0x7f9ccc}),0,.0148,.008,{rx:-Math.PI/2,cast:false,p:g});
+    box(.125,.003,.23,bagM,0,.0175,-.005,{p:g,cast:false});add(new T.PlaneGeometry(.125,.03),tagM,0,.0195,-.105,{rx:-Math.PI/2,cast:false,p:g});g.position.set(x,DY,z);g.rotation.y=ry;sc.add(g);reg(id,g);return{g,s}};
+  const telA=mkTel('tel',-1.44,-2.15,.08),telB=mkTel('tel2',-1.27,-2.13,-.1);
   /* porte, carte, poubelle, tableau, horloge */
   const door=mat('desk',{rep:[1,2],color:0x7a6050});reg('door',box(.06,2.1,1.0,door,3.98,1.05,1.5));box(.08,2.18,.06,fm,3.98,1.09,.97);box(.08,2.18,.06,fm,3.98,1.09,2.03);box(.08,.06,1.1,fm,3.98,2.17,1.5);
   const hm=new T.MeshStandardMaterial({color:0x9a8a6a,roughness:.3,metalness:.9});add(new T.SphereGeometry(.035,12,8),hm,3.92,1.0,1.15);
@@ -227,6 +237,7 @@ function initOffice(onProgress){if(T3)return Promise.resolve(true);try{
   const clk=add(new T.CylinderGeometry(.16,.16,.04,32),new T.MeshStandardMaterial({color:0x222222,roughness:.4,metalness:.4}),-.4,2.2,-2.98,{rx:Math.PI/2});const cf=add(new T.CircleGeometry(.145,32),new T.MeshStandardMaterial({map:cltex,roughness:.3}),-.4,2.2,-2.955,{cast:false});reg('clock',clk,cf);
   /* manteau sur le fauteuil (forme simple) */
   const coatM=mat('fabric',{color:0x4a4f5c,rough:1});const coat=new T.Group();box(.55,.06,.7,coatM,0,0,0,{p:coat,rz:.1});box(.12,.05,.55,coatM,-.3,.02,.05,{p:coat,ry:.3});coat.position.set(2.8,.5,2.35);coat.rotation.y=-.6;sc.add(coat);reg('manteau',coat);
+  const env=paper('M. DELORME',['À remettre en main propre','!Urgent'],3.5,.004,1.62,{w:.2,h:.13,rz:.3,bg:'#d9c08a',ts:40,fs:28,nofold:true});reg('enveloppe',env);
   const newsp=paper('LE COURRIER DE L\'EST',['NOCTIS, l\'appli qui veille sur vos nuits','par Marc Delorme · 25 octobre','Lille : Léa Fontaine, 27 ans, introuvable depuis le 19 octobre…'],1.68,.562,2.5,{w:.3,h:.4,rz:1.2+Math.PI,bg:'#e9e5da',ts:58,fs:40,head:'Quotidien régional · 1,40 € · n° 24 512',small:['« Je dors enfin », témoigne une utilisatrice lyonnaise. L\'application, recommandée par plusieurs médecins du sommeil, compte 80 000 abonnés.','Les familles des disparus, elles, ne dorment plus. Suite page 4.'],nofold:true});reg('journal',newsp);
   /* guéridon à côté du fauteuil */
   const gt=mat('desk',{color:0x6a4a36,rough:.5,env:.4});box(.8,.035,.5,gt,1.8,.54,2.6);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(.035,.52,.035,gt,1.8+a*.36,.26,2.6+b*.21));box(.74,.02,.44,gt,1.8,.14,2.6);
@@ -243,6 +254,8 @@ function initOffice(onProgress){if(T3)return Promise.resolve(true);try{
   const moon=new T.DirectionalLight(0x6f86b0,.35);moon.position.set(-9,4,1);sc.add(moon);
   const dl=new T.SpotLight(0xffc98a,1.35,5,.78,.75,1.5);dl.position.set(-1.62,DY+.62,-2.55);dl.target.position.set(-1.3,DY,-2.3);dl.castShadow=true;dl.shadow.mapSize.set(MOBILE?512:2048,MOBILE?512:2048);dl.shadow.bias=-.0004;sc.add(dl);sc.add(dl.target);
   reg('window',add(new T.PlaneGeometry(1.8,1.1),new T.MeshBasicMaterial({visible:false}),-3.95,1.55,.5,{ry:Math.PI/2,cast:false}),sl);
+  /* lampe du téléphone (nuit de la panne) : toujours dans la scène, éteinte le reste du temps */
+  const torch=new T.SpotLight(0xfff3dc,0,9,.42,.55,1.2);sc.add(torch);sc.add(torch.target);
   /* post-traitement */
   let comp=null;
   if(T.EffectComposer&&T.RenderPass&&T.ShaderPass){comp=new T.EffectComposer(r);comp.addPass(new T.RenderPass(sc,cam));
@@ -250,7 +263,7 @@ function initOffice(onProgress){if(T3)return Promise.resolve(true);try{
     const fin=new T.ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},v:{value:1.15},fear:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform sampler2D tDiffuse;uniform float t;uniform float v;uniform float fear;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+t)*43758.5453);}void main(){vec2 d=vUv-.5;float ca=.0015*length(d)+fear*.006;vec3 c=vec3(texture2D(tDiffuse,vUv+d*ca).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-d*ca).b);c*=smoothstep(.85,.2,length(d)*(v+fear*.4));c+=(h(vUv*800.)-.5)*(.045+fear*.05);c=mix(c,c*vec3(.92,1.02,1.05),.5);c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(1.1,.85,.8),fear*.5);gl_FragColor=vec4(c,1.);}'});
     comp.addPass(fin);T3fin=fin}
-  T3={relP,T,r,sc,cam,tex,cv,C1,C2,dust,winL,cl,tube,lampL,phone,led,card,ccv,cltex,rain,rp,RN,comp,crtL,bcv,btex,mob,mobS,fact,pv,coat,newsp,ponsWin,dl,ctex,faceCanvas,ST,RD,CL,models:{}};
+  T3={torch,env,telA,telB,relP,T,r,sc,cam,tex,cv,C1,C2,dust,winL,cl,tube,lampL,phone,led,card,ccv,cltex,rain,rp,RN,comp,crtL,bcv,btex,mob,mobS,fact,pv,coat,newsp,ponsWin,dl,ctex,faceCanvas,ST,RD,CL,models:{}};
   const rs=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);if(comp){comp.setPixelRatio&&comp.setPixelRatio(r.getPixelRatio());comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix()};rs();T3.rs=rs;addEventListener('resize',rs);
   if(MOBILE)$('office').classList.add('touch');
   return loadModels(onProgress).then(()=>{shUp();return true})}catch(e){console.warn(e);T3=null;return Promise.resolve(false)}}
@@ -575,13 +588,13 @@ function photoTex(){const sleepy=S.day>=6;return T3.ctex(cnv(400,500,(g,w,h)=>{c
   else{[[140,'#3a2a1a'],[260,'#6a3a1a']].forEach(([x,hc])=>{g.fillStyle='#e0b896';g.beginPath();g.ellipse(x,250,40,50,0,0,7);g.fill();g.fillStyle=hc;g.beginPath();g.ellipse(x,222,44,30,0,Math.PI,0);g.fill();g.fillStyle='#c84a3a';g.fillRect(x-60,300,120,200)})}}))}
 
 function dressDay(){const d=S.day,T=T3;shUp();if(T.C2.beam)T.C2.beam.visible=false;if(T.CL)T.CL.days.forEach(([o,m])=>o.visible=d>=m);
-  T.C1.car.visible=d>=3&&d<=4;T.C1.drv.visible=d>=4;T.C1.hlm.emissive.setHex(d===4?0xfff2cc:0);T.C1.hlm.emissiveIntensity=d===4?3:0;T.C1.beam.intensity=d===4?8:0;T.C1.beam.visible=d===4;
+  T.C1.car.visible=d===3||d===4&&!!S.ch.plaque||d===6&&danger()>=2;T.env.visible=d===4&&S.ch.delorme==='share';T.telA.g.visible=d>=2;T.telB.g.visible=d===3||d===6&&S.ch.sacha==='report';T.C1.drv.visible=d>=4;T.C1.hlm.emissive.setHex(d===4?0xfff2cc:0);T.C1.hlm.emissiveIntensity=d===4?3:0;T.C1.beam.intensity=d===4?8:0;T.C1.beam.visible=d===4;
   T.C2.car.visible=d===5;T.C2.drv.visible=false;T.ponsWin.material.color.setHex(d>=4?0xffc370:0x1a1a1a);
   T.card.visible=d>=5;T.pv.visible=d>=3;T.coat.visible=true;T.newsp.visible=d>=3;T.fact.visible=d>=2;
   const vis=(slug,v)=>{if(T.models[slug])T.models[slug].visible=v};vis('clipboard',d>=2);T.relP.visible=d>=2;vis('cardboard_box_01',d>=4);vis('portable_cassette_player',d>=3);
   if(T.photoMat){T.photoMat.map=photoTex();T.photoMat.map.flipY=false;T.photoMat.needsUpdate=true}
   boardDraw(T.bcv);T.btex.needsUpdate=true;T.sc.fog.density=.028+d*.004}
-function drawScreen(t){const g=T3.cv.getContext('2d');const v2=S.day>=5;
+function drawScreen(t){const g=T3.cv.getContext('2d');const v2=S.day>=5;if(S.day===4){g.fillStyle='#020303';g.fillRect(0,0,512,384);T3.tex.needsUpdate=true;return}
   if(S.mode==='office'){g.fillStyle=v2?'#120406':'#1c3a5a';g.fillRect(0,0,512,384);g.fillStyle=v2?'#ff5a4f':'#e8f0ff';g.font='26px Karla,sans-serif';
     g.fillText(v2?'NOCTIS 2.0 · il est '+gameTime():'Bureau · '+gameTime(),24,40);for(let i=0;i<5;i++){g.fillStyle=v2?'#3a0a0a':'#bcd0e8';g.fillRect(24,70+i*56,40,40)}
     g.fillStyle=v2?'#ff3b3b':'#cfe0ff';g.font='bold 40px Karla';if(S.day>=3)g.fillText(S.day>=5?`je te vois, ${N()}`:`${N()} ?`,120,330)}
@@ -598,13 +611,13 @@ async function office(){
   show(null);S.mode='office';const o=$('office');o.hidden=false;o.classList.remove('fade');
   O.on=true;O.mode='walk';O.doorAsk=false;O.keys={};O.joy={x:0,y:0};
   if(O.fromPC){O.x=-1;O.z=-1.25;O.yaw=0;O.pitch=-.15}else{O.x=.4;O.z=1.7;O.yaw=.25;O.pitch=-.05}O.fromPC=false;
-  dressDay();countRoom();$('ohint').hidden=!!S.said.walked;
+  dressDay();countRoom();todoDraw();$('ohint').hidden=!!S.said.walked;
   $('otitle').textContent=`JOUR ${S.day} · ${gameTime()}`;$('onote').hidden=true;$('prompt').hidden=true;
   if(!S.said['od'+S.day]){S.said['od'+S.day]=1;const msg=OFFICE_INTRO[S.day];if(msg){note(`Jour ${S.day}`,msg);O.noteAt=performance.now()+3500}}
   O.last=performance.now();requestAnimationFrame(frame);
 }
-const OFFICE_INTRO={1:'21 h 58. Le bureau des pièces à conviction est vide. Ton poste t\'attend. Fouille si tu veux, puis assieds-toi à l\'ordinateur.',2:'De nouvelles pièces sont arrivées : le relevé d\'Adrien, sur l\'armoire. Et tes factures sont toujours là.',3:'La lumière du répondeur clignote. Et dehors, quelque chose a changé.',4:'Le carton de scellés de Jo est arrivé. Le répondeur clignote encore. Une voiture tourne dans la rue.',5:'Quelqu\'un a glissé quelque chose sous la porte.',6:'Le tableau n\'est plus le même. Dans l\'escalier, des pas montent.'};
-function countRoom(){const n=ROOM.filter(i=>i.ev&&S.room[i.id]).length;$('ocount').textContent=`Pièces examinées : ${Object.keys(S.room).length}`}
+const OFFICE_INTRO={1:'21 h 58. Le bureau des pièces à conviction est vide. Le téléphone fixe sonne. Le post-it, en haut à gauche, te dit par quoi commencer.',2:'Tout est calme. Le téléphone d\'Adrien t\'attend sur le bureau.',3:'Deux téléphones ce soir. Et dehors, quelque chose a changé.',4:'Panne de courant. Plus d\'ordinateur, plus de lumière.',5:'L\'écran s\'est allumé avant que tu arrives. Quelqu\'un a glissé quelque chose sous la porte.',6:'Le tableau n\'est plus le même. Dans l\'escalier, des pas montent.'};
+function countRoom(){$('ocount').innerHTML=`Synchronisation : <span class="syncv">${Math.floor(S.sync)} %</span>`}
 function note(t,txt,isNew){$('onote').innerHTML=`<b>${esc(t)}</b>${esc(txt)}${isNew?'<div class="new">Ajouté à ton carnet d\'enquête.</div>':''}`;$('onote').hidden=false;O.noteAt=performance.now()}
 function tweenTo(pos,look,dur,then){const T=T3.T,cam=T3.cam,q0=cam.quaternion.clone(),p0=cam.position.clone(),d=new T.PerspectiveCamera();d.position.set(...pos);d.lookAt(...look);O.tw={p0,q0,p1:new T.Vector3(...pos),q1:d.quaternion.clone(),t0:performance.now(),dur,then}}
 function autoView(it){const T=T3.T,b=new T.Box3();O.hit.filter(m=>m.userData.item===it.id&&m.visible!==false).forEach(m=>{let v=true;m.traverseAncestors(a=>{if(a.visible===false)v=false});if(v)b.expandByObject(m)});
@@ -626,19 +639,23 @@ function interact(){if(!O.on||O.tw)return;
   if(O.mode==='manip'){manClose();return}
   const it=O.near;if(!it||O.mode!=='walk')return;
   $('prompt').hidden=true;$('ohint').hidden=true;
+  if(ACT[it.act]){O.near=null;return ACT[it.act]()}
+  if(S.day===4){if(it.sit){O.near=null;return note('Ordinateur','Plus de courant. L\'écran reste noir.')}if(!S.torch&&!['window','door','repondeur'].includes(it.id)){O.near=null;return note('Trop sombre',MOBILE?'Allume ta lampe avec le bouton du post-it.':'Allume ta lampe (touche F).')}}
   if(it.sit){O.mode='sit';$('onote').hidden=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}click();tweenTo(...it.view,1500,()=>{$('office').classList.add('fade');setTimeout(()=>{O.on=false;$('office').hidden=true;pcOpen()},900)});return}
-  if(it.act==='door'){if(!O.doorAsk){O.doorAsk=true;O.near=null;knock();note('Porte','Trois coups, lents. De l\'autre côté, quelqu\'un respire. Tu peux ouvrir… ou retourner à l\'ordinateur et finir l\'enquête.');return}
+  if(it.act==='door'){if(S.day===4){S.bolt=!S.bolt;O.near=null;blip(140,.08,.2,'square');blip(90,.12,.2,'square',.07);if(S.visit){noise();paintThreat()}return}if(!O.doorAsk){O.doorAsk=true;O.near=null;knock();note('Porte','Trois coups, lents. De l\'autre côté, quelqu\'un respire. Tu peux ouvrir… ou retourner à l\'ordinateur et finir l\'enquête.');return}
     O.mode='sit';$('onote').hidden=true;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}blip(90,.8,.2,'sawtooth');const v=autoView(it);tweenTo(...v,1400,()=>{$('office').classList.add('fade');setTimeout(()=>{O.on=false;$('office').hidden=true;day7('door')},900)});return}
-  let k=it.ev?it.ev():null;if(k==='plate_seen'){k=null;S.known.pons=S.known.pons||0}if(k==='pons_seen'){k=null;S.known.pons=1}
-  const isNew=k&&!S.ev[k];S.room[it.id]=1;if(k)addEv(k);if(it.sus)S.known[it.sus]=1;save();countRoom();
+  let k=it.ev?it.ev():null;if(k==='pons_seen'){k=null;S.known.pons=1}
+  const isNew=k&&!S.ev[k];S.room[it.id]=1;S.seen[S.day+it.id]=1;if(k)addEv(k);if(it.sus)S.known[it.sus]=1;save();countRoom();todoDraw();
   if(MAN[it.id]&&manOpen(it)){note(it.t,it.txt(),isNew);manHint(true)}
   else{O.mode='inspect';O.back=[T3.cam.position.clone(),T3.cam.quaternion.clone()];tweenTo(...(it.view||autoView(it)),900,null);note(it.t,it.txt(),isNew)}if(isNew){blip(880,.2,.05);blip(1320,.25,.03,'sine',.1)}
-  if(it.id==='window'&&S.day===4){blip(55,1.4,.18,'sawtooth');T3.C1.beam.intensity=14}
+  if(it.id==='window'&&S.day===4&&S.ch.plaque){blip(55,1.4,.18,'sawtooth');T3.C1.beam.intensity=14}
   if(it.act==='voicemail')playVoicemail();
   if(it.id==='board'||k)setTimeout(()=>{boardDraw(T3.bcv);T3.btex.needsUpdate=true},200);
   if(k==='seventh')knock()}
 async function playVoicemail(){const v=VM[S.day];if(!v||O.vmBusy)return;O.vmBusy=true;initAudio();await sfx('repondeur_bip',.5);await sleep(400);
-  if(v.ev)addEv(v.ev);if(v.sus)S.known[v.sus]=1;save();await voice(v.k,{phone:true,v:1.2});O.vmBusy=false;S.read['vm'+S.day]=1;if(S.day===4)bump(4)}
+  if(v.ev)addEv(v.ev);if(v.sus)S.known[v.sus]=1;save();await voice(v.k,{phone:true,v:1.2});O.vmBusy=false;S.read['vm'+S.day]=1;;todoDraw()}
+/* objets qui ouvrent un panneau au lieu de déplacer la caméra */
+const ACT={fixe:()=>callMorane(),tel:()=>telOpen(telToday()[0]),tel2:()=>telOpen(S.day===3?'samir':'sacha'),moi:()=>telOpen('moi')};
 /* ---------- Prendre un indice en main : le tourner, le retourner ---------- */
 const MAN={
  rapport:{w:()=>'Lille 3 h 12|Lyon 3 h 12|Nantes 3 h 12|Marseille 3 h 12|Strasbourg 3 h 12|Rennes 3 h 12',ink:'#3a3a3a',back:()=>'Au dos, au crayon, une colonne d\'heures : Lille 3 h 12 · Lyon 3 h 12 · Nantes 3 h 12 · Marseille 3 h 12 · Strasbourg 3 h 12 · Rennes 3 h 12. Toutes à la même minute.',ev:()=>'r_dos'},
@@ -680,7 +697,7 @@ function manTick(dt){const M=O.man;if(!M)return;const k=O.keys,T=T3.T;
   if(M.spin>0){const a=Math.min(M.spin,dt*5);M.spin-=a;M.pivot.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),a))}
   const e=Math.min(1,(performance.now()-M.t0)/350);M.holder.scale.setScalar(M.s*M.zoom*(.6+.4*(1-(1-e)**3)));
   const z=new T.Vector3(0,0,1).applyQuaternion(M.pivot.quaternion).z;
-  if(z<-.35&&!M.seen){M.seen=true;const cf=MAN[M.it.id],key=cf.ev&&cf.ev(),isNew=key&&!S.ev[key];if(key){addEv(key);if(S.evDay)S.evDay[key]=S.evDay[key]||S.day}save();countRoom();
+  if(z<-.35&&!M.seen){M.seen=true;const cf=MAN[M.it.id],key=cf.ev&&cf.ev(),isNew=key&&!S.ev[key];if(key){addEv(key);}save();countRoom();todoDraw();
     note(M.it.t+' · au dos',cf.back(),isNew);manHint(false);if(isNew){blip(660,.25,.05);blip(990,.3,.04,'sine',.12)}setTimeout(()=>{boardDraw(T3.bcv);T3.btex.needsUpdate=true},200)}}
 function manClose(){setTimeout(shUp,50);const M=O.man;if(!M)return;T3.IS.remove(M.holder);M.ms.forEach(m=>m.visible=true);O.man=null;O.mode='walk';$('onote').hidden=true;$('prompt').hidden=true;O.near=null}
 function leaveInspect(){if(O.mode!=='inspect'||O.tw)return;const[p,q]=O.back;O.tw={p0:T3.cam.position.clone(),q0:T3.cam.quaternion.clone(),p1:p,q1:q,t0:performance.now(),dur:600,then:()=>{O.mode='walk';$('onote').hidden=true}}}
@@ -691,14 +708,14 @@ function frame(now){if(!O.on)return;requestAnimationFrame(frame);const dt=Math.m
     const k=O.keys,fw=clamp((k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)-O.joy.y,-1,1),st=clamp((k.KeyD?1:0)-(k.KeyA?1:0)+O.joy.x,-1,1),tr=(k.ArrowLeft?1:0)-(k.ArrowRight?1:0);
     O.yaw+=tr*2*dt;const sp=1.5*dt,sx=-Math.sin(O.yaw),sz=-Math.cos(O.yaw),rx=Math.cos(O.yaw),rz=-Math.sin(O.yaw);
     const nx=O.x+(sx*fw+rx*st)*sp,nz=O.z+(sz*fw+rz*st)*sp;if(free(nx,O.z))O.x=nx;if(free(O.x,nz))O.z=nz;
-    const mv=Math.abs(fw)+Math.abs(st);if(mv)S.said.walked=1;O.bob+=mv*dt*9;if(mv&&!$('onote').hidden&&now-O.noteAt>900)$('onote').hidden=true;
+    const mv=Math.abs(fw)+Math.abs(st);if(mv){S.said.walked=1;noise()}O.bob+=mv*dt*9;if(mv&&!$('onote').hidden&&now-O.noteAt>900)$('onote').hidden=true;
     cam.position.set(O.x,1.62+Math.sin(O.bob)*.022*Math.min(1,mv),O.z);cam.rotation.set(O.pitch,O.yaw,0);
     if(!RAY)RAY=new T.Raycaster();RAY.setFromCamera({x:0,y:0},cam);RAY.far=2.8;const hits=RAY.intersectObjects(O.hit,false);let best=null;
-    for(const h of hits){let vis=true;h.object.traverseAncestors(a=>{if(a.visible===false)vis=false});if(!vis||h.object.visible===false)continue;const it=ROOM.find(i=>i.id===h.object.userData.item);if(it&&it.from<=S.day){best=it;break}}
+    for(const h of hits){let vis=true;h.object.traverseAncestors(a=>{if(a.visible===false)vis=false});if(!vis||h.object.visible===false)continue;const it=ROOM.find(i=>i.id===h.object.userData.item);if(it&&it.from<=S.day&&(!it.when||it.when())){best=it;break}}
     if(best!==O.near){O.near=best;const pr=$('prompt');pr.hidden=!best;if(best)pr.innerHTML=(MOBILE?'':'<kbd>E</kbd>')+esc(best.p?best.p():best.sit?best.t:'Examiner : '+best.t);$('act').disabled=!best;$('xh').classList.toggle('on',!!best)}
   }else if(O.mode==='manip'){manTick(dt)}else if(O.mode==='inspect'){const k=O.keys;if(k.KeyW||k.KeyS||k.KeyA||k.KeyD||k.ArrowUp||k.ArrowDown||Math.abs(O.joy.x)+Math.abs(O.joy.y)>.3)leaveInspect()}
-  const fl=Math.random()<.01*S.day?.3+Math.random()*.5:1.75;T3.cl.intensity=fl;T3.tube.material.emissiveIntensity=fl/2;T3.RD.tube2.material.emissiveIntensity=.6+fl/4;
-  T3.lampL.intensity=Math.random()<.04?1.2:3;if(T3.winL)T3.winL.intensity=T3.lampL.intensity/3*2.8;T3.ST.lampH.material.opacity=T3.lampL.intensity/3*.5;T3.ST.lampC.material.opacity=T3.lampL.intensity/3*.045;{const p=.75+.25*Math.sin(now/700);T3.ST.crossH.material.opacity=.45*p;T3.ST.cross.material.color.setScalar(.6+.4*p)}T3.led.visible=S.day>=3&&!S.read['vm'+S.day]&&Math.floor(now/600)%2===0;T3.crtL.intensity=.9+Math.sin(now/60)*.05;
+  const out=S.day===4,fl=out?0:Math.random()<.01*S.day?.3+Math.random()*.5:1.75;T3.cl.intensity=fl;T3.tube.material.emissiveIntensity=fl/2;T3.RD.tube2.material.emissiveIntensity=out?0:.6+fl/4;T3.dl.intensity=out?0:1.35;{const L=T3.torch;L.intensity=out&&S.torch?3.2:0;L.position.copy(cam.position);L.position.y-=.12;cam.getWorldDirection(L.target.position).multiplyScalar(3).add(cam.position)}
+  T3.lampL.intensity=Math.random()<.04?1.2:3;if(T3.winL)T3.winL.intensity=T3.lampL.intensity/3*2.8;T3.ST.lampH.material.opacity=T3.lampL.intensity/3*.5;T3.ST.lampC.material.opacity=T3.lampL.intensity/3*.045;{const p=.75+.25*Math.sin(now/700);T3.ST.crossH.material.opacity=.45*p;T3.ST.cross.material.color.setScalar(.6+.4*p)}T3.led.visible=!S.calls[S.day]&&Math.floor(now/600)%2===0;T3.crtL.intensity=out?0:.9+Math.sin(now/60)*.05;
   if(T3.dust){const d=T3.dust,p=d.geometry.attributes.position.array,b=d.userData.b,t=now/1000;for(let i=0;i<p.length/3;i++){p[i*3]=b[i*3]+Math.sin(t*.21+i)*.06;p[i*3+1]=.3+((b[i*3+1]-.3+t*.01*(1+i%3))%2.2);p[i*3+2]=b[i*3+2]+Math.cos(t*.17+i*1.3)*.06}d.geometry.attributes.position.needsUpdate=true}
   const rp=T3.rp;for(let i=0;i<T3.RN;i++){let y=rp[i*6+1]-dt*9;if(y<-3)y+=8;rp[i*6+1]=y;rp[i*6+4]=y-.25}T3.rain.geometry.attributes.position.needsUpdate=true;
   if(now-(O.scrT||0)>500){O.scrT=now;drawScreen(now);$('otitle').textContent=`JOUR ${S.day} · ${gameTime()}`}
@@ -709,7 +726,7 @@ function frame(now){if(!O.on)return;requestAnimationFrame(frame);const dt=Math.m
   if(O.man&&T3.IS){const r=T3.r,IC=T3.IC;IC.aspect=cam.aspect;IC.updateProjectionMatrix();r.autoClear=false;r.clearDepth();r.render(T3.IS,IC);r.autoClear=true}
 }
 /* commandes */
-document.addEventListener('keydown',e=>{if(!O.on)return;O.keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space'){e.preventDefault();interact()}if(e.code==='Escape'&&O.mode==='inspect')leaveInspect();if(O.mode==='manip'){if(e.code==='Escape')manClose();if(e.code==='KeyR'&&O.man)O.man.spin+=Math.PI}if(e.code.startsWith('Arrow'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(!O.on||O.mode==='ui'||UI||/BUTTON|INPUT|SELECT/.test(e.target.tagName))return;O.keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space'){e.preventDefault();interact()}if(e.code==='Escape'&&O.mode==='inspect')leaveInspect();if(O.mode==='manip'){if(e.code==='Escape')manClose();if(e.code==='KeyR'&&O.man)O.man.spin+=Math.PI}if(e.code.startsWith('Arrow'))e.preventDefault()});
 document.addEventListener('keyup',e=>{O.keys[e.code]=false});
 addEventListener('blur',()=>{O.keys={}});
 const look=(dx,dy)=>{if(O.mode==='manip'){manRot(dx,dy);return}if(O.mode!=='walk')return;O.yaw-=dx*.0028;O.pitch=clamp(O.pitch-dy*.0028,-1.2,1.1)};

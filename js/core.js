@@ -6,18 +6,18 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const heure=()=>{const d=new Date();return d.getHours()+' h '+pad(d.getMinutes())};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const DAY_MS=480000; /* 22 h 00 → 3 h 12 en 8 minutes */
+const DAY_MS=480000; /* 22 h 00 → 3 h 11 en 8 minutes, puis l'heure se fige : rien ne presse */
 const MOBILE=matchMedia('(pointer:coarse)').matches;
 let ls={};try{ls=JSON.parse(localStorage.getItem('s7v5')||'{}')}catch(e){}
 const store=()=>{try{localStorage.setItem('s7v5',JSON.stringify(ls))}catch(e){}};
-const S={name:'',day:1,sync:0,syncAtDawn:0,ev:{},room:{},read:{},acc:null,accName:'',account:null,el:0,running:false,inSum:false,over:false,said:{},keys:[],
+const S={name:'',day:1,sync:0,syncAtDawn:0,ev:{},evDay:{},room:{},read:{},acc:null,accName:'',account:null,el:0,running:false,inSum:false,over:false,said:{},keys:[],
   mx:.5,my:.5,touch:false,last:Date.now(),t0:Date.now(),mode:'office',known:{},events:{},
   st:{bs:0,away:0,awayN:0,leaves:0,cmds:0,errs:0,first:''}};
 const N=()=>S.name||'toi';
 const once=k=>S.said[k]?false:(S.said[k]=1,true);
 const elapsed=()=>{const s=Math.floor((Date.now()-S.t0)/1000);return Math.floor(s/60)+' min '+pad(s%60)+' s'};
 const gameTime=()=>{const m=Math.floor(22*60+S.el/DAY_MS*312)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
-function save(){ls.save={name:S.name,day:S.day,sync:S.syncAtDawn,ev:S.ev,room:S.room,read:S.read,known:S.known,account:S.account,st:S.st};store()}
+function save(){ls.save={v:6,ch:S.ch,qa:S.qa,calls:S.calls,hints:S.hints,tel:S.tel,telSeen:S.telSeen,seen:S.seen,flags:S.flags,evDay:S.evDay,acc:S.acc,accName:S.accName,proof:S.proof,skip:S.skip,vres:S.vres,name:S.name,day:S.day,sync:S.syncAtDawn,ev:S.ev,room:S.room,read:S.read,known:S.known,account:S.account,st:S.st};store()}
 
 /* ---------- Ce que le navigateur sait (tout reste local) ---------- */
 const ua=navigator.userAgent;
@@ -39,7 +39,7 @@ function profile(){
   const L=[`Nom : ${N()}`,`Appareil : ${D.os}, ${D.br}`,`Heure locale : ${heure()}${D.city?' ('+D.city+')':''}`,`Langues : ${langs().join(', ')}`,`Écran : ${D.scr} · fenêtre ${innerWidth}×${innerHeight}`];
   if(D.cores)L.push(`Processeur : ${D.cores} cœurs${D.mem?' · mémoire ~'+D.mem+' Go':''}`);
   if(D.bat)L.push(`Batterie : ${D.bat.lvl} %${D.bat.ch?', en charge':''}`);
-  L.push(`Thème : ${D.dark?'sombre':'clair'}`,`Visites : ${ls.v||1}`,`Présence : ${elapsed()}`,`Commandes : ${S.st.cmds} · erreurs : ${S.st.errs}`,`Hésitations : ${S.st.bs}`);
+  L.push(`Thème : ${D.dark?'sombre':'clair'}`,`Visites : ${ls.v||1}`,`Présence : ${elapsed()}`,`Hésitations : ${S.st.bs}`);
   if(cps())L.push(`Vitesse de frappe : ${cps()} touches/s`);
   L.push(`Absences : ${S.st.awayN} (${Math.round(S.st.away)} s)`,`Curseur : ${quad()}`,`Synchronisation : ${Math.floor(S.sync)} %`);
   if(S.account)L.push(`Tes réponses à NOCTIS : couché·e ${norm(S.account.bed)==='je ne sais plus'?'à une heure dont tu ne te souviens plus':S.account.bed.toLowerCase()}, ${S.account.sleep.toLowerCase()} de sommeil, ${S.account.alone?'vit seul·e':'ne vit pas seul·e'}`);
@@ -89,7 +89,7 @@ function speak(t,o={}){return new Promise(res=>{try{const sy=speechSynthesis;if(
 function phoneBeep(){blip(1000,.35,.12,'sine');blip(1000,.35,.12,'sine',.5)}
 
 /* ---------- Synchronisation et apparitions ---------- */
-function bump(n){if(S.over)return;S.sync=Math.min(100,S.sync+n);paintSync();if(S.sync>=100&&S.running)setTimeout(()=>day7('sync'),800)}
+function bump(n){if(S.over)return;S.sync=clamp(S.sync+n,0,100);paintSync();if(S.sync>=100&&S.running)setTimeout(()=>day7('sync'),800)}
 function paintSync(){const p=Math.floor(S.sync);document.querySelectorAll('.syncv').forEach(e=>e.textContent=p+' %');document.querySelectorAll('.syncb').forEach(e=>e.style.width=p+'%')}
 /* ghost : la voix de NOCTIS, en notification sur l'ordinateur ou dans la console */
-function ghost(t,ds=0){if(S.over||!S.running||!t)return;bump(ds);if(typeof toast==='function')toast(t,S.day>=3?'bad':'');}
+function ghost(t){if(S.over||!S.running||!t)return;if(typeof toast==='function')toast(t,S.day>=3?'bad':'');}
