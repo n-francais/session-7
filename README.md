@@ -6,7 +6,7 @@ Le jeu réagit à ce que le navigateur sait du joueur : heure, ville d'après le
 
 ## Technique
 
-- HTML, CSS et JS natifs, sans build : `index.html` et `js/` (`core`, `story`, `office`, `pc`, `phones`, `gameplay`, `main`).
+- HTML, CSS et JS natifs, sans build : `index.html` et `js/` (`core`, `story`, `office`, `decor`, `mobile`, `pc`, `phones`, `gameplay`, `main`).
 - Bureau 3D avec Three.js 0.147 (CDN jsdelivr), rendu PBR et post-traitement.
 - Modèles et textures CC0 de Poly Haven. Les modèles sont des glTF dont la géométrie est intégrée au fichier `.json`.
 - Voix synthétisées avec Piper (TTS libre), effet répondeur en Web Audio. Bruitages CC0.
@@ -20,7 +20,7 @@ Crédits et licences : `assets/CREDITS.md`, `assets/voice/CREDITS.md`, `assets/s
 npx serve .
 ```
 
-Le premier chargement est lourd (environ 70 Mo de modèles et de textures).
+Le premier chargement est lourd sur ordinateur (environ 70 Mo de modèles et de textures). Sur téléphone, le jeu charge un seul fichier allégé, `assets/mobile.json` (2,3 Mo).
 
 ## Déploiement
 

@@ -1,14 +1,14 @@
 /* Session 7 · déroulé des jours, fins, événements */
 function show(id){if(id&&UI){$(UI).hidden=true;UI=null}for(const o of['intro','brief','sum','d7','end','alert'])$(o).hidden=o!==id}
-async function typeInto(el,t,ms=28){el.textContent='';for(let i=0;i<=t.length;i++){el.textContent=t.slice(0,i);if(i%5==0)click();await sleep(ms)}}
+async function typeInto(el,t,ms=28,skip){el.textContent='';for(let i=0;i<=t.length;i++){if(skip&&skip()){el.textContent=t;return}el.textContent=t.slice(0,i);if(i%5==0)click();await sleep(ms)}}
 const SFX={};
 async function sfx(k,v=.6,o={}){initAudio();if(!AC)return;try{if(SFX[k]===undefined){SFX[k]=null;const r=await fetch(`assets/sfx/${k}.mp3`);if(r.ok)SFX[k]=await AC.decodeAudioData(await r.arrayBuffer())}const b=SFX[k];if(!b)return;
   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=v;let n=s;if(o.lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;n=s.connect(f)}n.connect(g).connect(master);s.start(AC.currentTime+(o.at||0));return new Promise(r=>{s.onended=r;setTimeout(r,(b.duration+(o.at||0))*1000+100)})}catch(e){}}
 async function doorKnock(n=3){for(let i=0;i<n;i++){sfx('porte_coup_0'+(1+i%3),.9,{lp:1400});await sleep(520)}if(!SFX.porte_coup_01)knock(n)}
 function addEv(k){if(!k||S.ev[k])return false;S.ev[k]=1;S.evDay[k]=S.day;if(EVID[k]){if(S.mode==='pc'||UI)toast(EVID[k].t.slice(0,110)+(EVID[k].t.length>110?'…':''),'ev',5000);blip(880,.2,.05);blip(1320,.25,.03,'sine',.1)}
   if(['card','ordo','plate','ines','soussol'].includes(k))S.known.lenoir=1;if(k==='theo_logs')S.known.theo=1;if(k==='sacha')S.known.sacha=1;save();todoDraw();return true}
-async function briefing(){show('brief');
-  await typeInto($('bstory'),`${N()}, brigade numérique, 21 h 50.\n\nSix personnes ont disparu en trois mois, dans six villes. Aucun corps, aucune effraction : leurs portes étaient déverrouillées. Sur leurs six ordinateurs, la même application de sommeil, NOCTIS.\n\nTa mission : créer un compte NOCTIS sous couverture depuis le PC du bureau, et observer de l'intérieur. Six nuits. Le septième jour, le procureur attend un nom.\n\nChaque nuit, le téléphone d'un disparu arrive sur ton bureau. Chaque nuit, une question. Fouille, réponds, et choisis à qui faire confiance.`,14);
+async function briefing(){show('brief');if(MOBILE)officePrep();let fast=false;$('brief').addEventListener('pointerdown',()=>fast=true,{once:true});
+  await typeInto($('bstory'),`${N()}, brigade numérique, 21 h 50.\n\nSix personnes ont disparu en trois mois, dans six villes. Aucun corps, aucune effraction : leurs portes étaient déverrouillées. Sur leurs six ordinateurs, la même application de sommeil, NOCTIS.\n\nTa mission : créer un compte NOCTIS sous couverture depuis le PC du bureau, et observer de l'intérieur. Six nuits. Le septième jour, le procureur attend un nom.\n\nChaque nuit, le téléphone d'un disparu arrive sur ton bureau. Chaque nuit, une question. Fouille, réponds, et choisis à qui faire confiance.`,14,()=>fast);
   $('files').innerHTML=Object.keys(VICTIMS).map((k,i)=>{const x=VICTIMS[k];return`<div class="file" style="animation-delay:${i*.15}s"><div class="ph"><i></i><small>n° ${i+1}</small></div><div><b>${esc(x.n)}</b>${x.a} ans · ${esc(x.c)}<br>Disparu·e le ${esc(x.d)}<br>NOCTIS installé</div><span class="st">DISPARU·E</span></div>`}).join('');
   $('bgo').hidden=false;$('bgo').focus()}
 function startDay(){S.el=0;S.syncAtDawn=S.sync;S.running=true;S.inSum=false;S.events={};S.torch=S.bolt=false;S.visit=null;paintSync();save();office()}

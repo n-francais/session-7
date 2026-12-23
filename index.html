@@ -64,7 +64,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #onote::before{content:'';position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;background:#f2ead2b8;transform:rotate(-2deg);box-shadow:0 1px 3px #0004}
 #onote b{display:block;font:400 17px 'Stardos Stencil',Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;padding-bottom:5px;border-bottom:1px dashed #8a6a3a88}
 #onote .new{display:inline-block;margin-top:10px;padding:3px 9px 2px;border:2px solid #a3261c;border-radius:3px;color:#a3261c;font:14px 'Stardos Stencil',Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-2deg);opacity:.9}
-#ohint{position:absolute;left:50%;top:62px;transform:translateX(-50%);padding:10px 18px;border-radius:4px;background:rgba(20,15,10,.8);border:1px solid #c9a86a44;font:600 15px/1.9 Nunito,sans-serif;color:#ead9b2;text-align:center;pointer-events:none;max-width:calc(100% - 32px);box-shadow:0 10px 26px #0009}#ohint .m,.touch #ohint .d{display:none}.touch #ohint .m{display:inline}.touch #ohint{top:auto;bottom:178px;width:max-content;padding:6px 14px;line-height:1.5}
+#ohint{position:absolute;left:50%;top:62px;transform:translateX(-50%);padding:10px 18px;border-radius:4px;background:rgba(20,15,10,.8);border:1px solid #c9a86a44;font:600 15px/1.9 Nunito,sans-serif;color:#ead9b2;text-align:center;pointer-events:none;max-width:calc(100% - 32px);box-shadow:0 10px 26px #0009}#ohint .m,.touch #ohint .d{display:none}.touch #ohint .m{display:inline}@media(pointer:coarse){.ld{display:none}}.touch #ohint{top:auto;bottom:178px;width:max-content;padding:6px 14px;line-height:1.5}
 #xh{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#efe3c2b0;box-shadow:0 0 4px #000;pointer-events:none;transition:all .15s}#xh.on{width:24px;height:24px;margin:-12px;background:none;border:2px solid #efe3c2;box-shadow:0 0 10px #000a,inset 0 0 6px #0006}
 #joy{position:absolute;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;border:2px solid #e8d6ae55;background:rgba(20,15,10,.35);display:none;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#e8d6ae33;border:2px solid #e8d6ae99}
@@ -505,7 +505,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="files" id="files"></div>
   <div class="bact"><button class="stampbtn" id="bgo" hidden>Aller au bureau</button></div>
 </div></div>
-<div class="ov black" id="load" hidden><div class="card"><p class="story" style="text-align:center" id="loadp">Chargement du bureau…</p><div class="bar"><i id="loadb"></i></div><p class="meta">Les meubles et les textures sont en haute définition. Ça peut prendre un moment.</p></div></div>
+<div class="ov black" id="load" hidden><div class="card"><p class="story" style="text-align:center" id="loadp">Chargement du bureau…</p><div class="bar"><i id="loadb"></i></div><p class="meta"><span class="ld">Les meubles et les textures sont en haute définition. Ça peut prendre un moment.</span></p></div></div>
 
 <div id="office" hidden aria-label="Bureau de la brigade, en 3D, vue à la première personne">
   <canvas id="oc"></canvas>
@@ -545,6 +545,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="js/core.js"></script>
 <script src="js/story.js"></script>
 <script src="js/office.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/mobile.js"></script>
 <script src="js/pc.js"></script>
 <script src="js/phones.js"></script>
 <script src="js/gameplay.js"></script>
