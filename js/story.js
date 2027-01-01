@@ -1,192 +1,151 @@
 /* Session 7 · données du scénario (v5) */
 const VICTIMS={
- adrien:{n:'Adrien Morel',id:'amorel',a:34,c:'Lyon',d:'2 oct.',day:2,
-  j:`JOURNAL DE BORD · Adrien Morel
-14 sept. Troisième nuit sans dormir. Le médecin de la téléconsultation dit que c'est le stress.
-16 sept. Il m'a envoyé un lien pour installer NOCTIS. « Il veillera sur vos nuits. »
-21 sept. NOCTIS me souhaite bonsoir. Il connaît l'heure exacte chez moi.
-24 sept. Julien a encore écrit. Je ne réponds plus.
-28 sept. Je dors mieux. Ou alors je ne me souviens plus de mes nuits.
-1er oct. Une voiture est garée en bas depuis trois soirs.
-2 oct., 03:12. [fin du journal]`},
- lea:{n:'Léa Fontaine',id:'lfontaine',a:27,c:'Lille',d:'19 oct.',day:3,
-  j:`JOURNAL DE BORD · Léa Fontaine
-2 oct. Téléconsultation pour mes insomnies. Le médecin est doux. Il pose beaucoup de questions.
-2 oct. Il m'a demandé si je vivais seule. « Pour adapter le traitement. »
-5 oct. J'ai installé NOCTIS, comme il me l'a conseillé. Il suit mon sommeil.
-11 oct. Chaque matin, NOCTIS m'écrit : « Endormie à 0 h 47. » Il ne se trompe jamais.
-14 oct. Un journaliste m'a appelée. Je n'ai pas compris ce qu'il voulait.
-18 oct. On a sonné à 3 h 12. Personne.
-19 oct. [fin du journal]`},
- samir:{n:'Samir Haddad',id:'shaddad',a:41,c:'Marseille',d:'4 nov.',day:3,
-  j:`JOURNAL DE BORD · Samir Haddad
-20 oct. Le docteur m'a envoyé vers NOCTIS. Installé ce soir.
-24 oct. Toutes les nuits, à la même heure, NOCTIS écrit quelque chose, puis l'efface.
-29 oct. J'ai copié ce qu'il écrit dans samir.enc. La clé, c'est l'heure à laquelle il écrit.
-31 oct. Le gars du support m'a écrit pour « vérifier mon compte ». À 15 h. Gentil.
-3 nov. Il sait que j'ai copié.
-4 nov. [fin du journal]`},
- jo:{n:'Jo Marchand',id:'jmarchand',a:19,c:'Nantes',d:'22 nov.',day:4,j:null},
- clara:{n:'[compte supprimé]',real:'Clara Weiss',id:'?????',a:31,c:'Strasbourg',d:'30 nov.',day:5,
-  j:`JOURNAL DE BORD · [compte supprimé]
-Ce matin, NOCTIS m'a dit que j'avais bien dormi.
-Le docteur m'a rappelée. Il voulait savoir si mes voisins étaient partis.
-Ai-je déjà donné mon adresse ? Je ne m'en souviens pas.
-Rien ne bouge dans l'immeuble depuis vendredi.
-Avant de dormir, je laisse la lumière allumée. NOCTIS l'éteint.
-30 nov. [fin du journal]`},
- ines:{n:'Inès Barka',id:'ibarka',a:23,c:'Rennes',d:'6 déc.',day:6,
-  j:`JOURNAL DE BORD · Inès Barka
-1er déc. J'ai compris. Les six, c'est le même médecin. Il nous choisit seuls, fatigués, loin les uns des autres.
-2 déc. Sacha m'a écrit. Elle travaillait pour lui. Elle a peur.
-3 déc. Son vrai nom, je l'ai écrit dans le noir, pour que NOCTIS ne le lise pas :
-@@
-5 déc. Il sait qu'un enquêteur reprendra nos dossiers. Il lui a déjà fait installer NOCTIS. Il y a des mois.
-6 déc., 03:12. [fin du journal]`}
+ adrien:{n:'Adrien Morel',id:'amorel',a:34,c:'Lyon',d:'2 oct.'},
+ lea:{n:'Léa Fontaine',id:'lfontaine',a:27,c:'Lille',d:'19 oct.'},
+ samir:{n:'Samir Haddad',id:'shaddad',a:41,c:'Marseille',d:'4 nov.'},
+ jo:{n:'Jo Marchand',id:'jmarchand',a:19,c:'Nantes',d:'22 nov.'},
+ clara:{n:'[compte supprimé]',real:'Clara Weiss',id:'?????',a:31,c:'Strasbourg',d:'30 nov.'},
+ ines:{n:'Inès Barka',id:'ibarka',a:23,c:'Rennes',d:'6 déc.'}
 };
-const JO_TXT=`Il signe OSSIAN. Il m'a choisi parce que je vis seul.
-Il m'a vu en vrai, dans son cabinet, rue des Tanneurs. Au sous-sol, il y a des lits.
-Je ne ferme plus la porte la nuit. NOCTIS la déverrouille.`;
-const rev=t=>t.split('\n').map(l=>[...l].reverse().join('')).join('\n');
-VICTIMS.jo.j=`JOURNAL DE BORD · Jo Marchand\n${rev(JO_TXT)}\n22 nov. [fin du journal]`;
 
 /* Suspects : tous ceux qu'on peut accuser. clear = l'élément qui les innocente. */
 const SUSPECTS={
  julien:{n:'Julien Ferrand',r:'Ex-compagnon d\'Adrien. Messages menaçants en septembre.',why:'« Tu vas le regretter » : il menaçait Adrien.',clear:'Vit à Montréal depuis août. Il n\'a jamais quitté le Canada.',day:2},
- theo:{n:'Théo Marchal',r:'Support technique de NOCTIS. Consulte les comptes des victimes.',why:'Il a ouvert les comptes des six victimes.',clear:'Il ne se connecte qu\'en journée, et a avoué revendre des données de sommeil. Pas de visites à 3 h 12.',day:2},
+ theo:{n:'Théo Marchal',r:'Support technique de NOCTIS. A consulté le compte de Samir.',why:'Il a ouvert les comptes des six victimes.',clear:'Il ne se connecte qu\'en journée, et a avoué revendre des données de sommeil. Pas de visites à 3 h 12.',day:2},
  delorme:{n:'Marc Delorme',r:'Journaliste au Courrier de l\'Est. Était à Lille et Marseille.',why:'Il a appelé Léa et était à Marseille la semaine de Samir.',clear:'Ses articles sont tous écrits après les disparitions. Il n\'a même pas de compte NOCTIS.',day:3},
  pons:{n:'Gérard Pons',r:'Voisin d\'en face. Une voiture sombre garée sous ta fenêtre.',why:'Sa voiture ressemble à la berline qui te surveille.',clear:'Sa Peugeot grise (DK-551-PN) n\'est pas la berline noire (EV-312-OS).',day:4},
  sacha:{n:'Sacha Roy',r:'Arrivée sur NOCTIS au jour 5. Connue dans les six villes.',why:'Elle sait des choses que seul le tueur devrait savoir.',clear:'Ancienne infirmière du Cabinet V.L. Elle a fui. Elle sait, parce qu\'elle a vu.',day:5},
  lenoir:{n:'Victor Lenoir',r:'Médecin du sommeil. Cabinet V.L., rue des Tanneurs.',why:'',clear:'',day:6}
 };
 
-/* Indices (preuves) : clé -> phrase du carnet. Les clés marquées k comptent pour la vraie fin. */
+/* Indices : clé -> phrase du carnet */
 const EVID={
  brief:{t:'Six victimes, six villes, un seul logiciel : NOCTIS.'},
- vl_pay:{k:1,t:'Adrien payait 45 € par mois au « Cabinet V.L. · médecine du sommeil ».'},
- same_doc:{k:1,t:'Les victimes avaient le même médecin du sommeil, en téléconsultation. C\'est lui qui leur conseillait NOCTIS.'},
- julien:{t:'Julien Ferrand menaçait Adrien par messages.'},
- theo_logs:{t:'Le support (t.marchal) a consulté les comptes des victimes, toujours en journée.'},
- admin:{t:'Un compte « admin_vl » ouvre les comptes des victimes chaque nuit à 3 h 12.'},
- admin_in:{k:1,t:'Console admin_vl : six sujets « visités », et un septième programmé. Le sujet 7, c\'est toi.'},
- samir:{k:1,t:'samir.enc : NOCTIS fiche chaque victime (sommeil, solitude, serrure) puis fixe une date de « visite ». Sujet 7 en préparation.'},
- delorme:{t:'Marc Delorme, journaliste, enquête lui aussi. Il a appelé Léa.'},
- tanneurs:{k:1,t:'Jo : le tueur signe OSSIAN et reçoit dans un cabinet, rue des Tanneurs. Des lits au sous-sol.'},
- car:{t:'Une berline noire surveille l\'immeuble depuis le jour 3.'},
- plate:{k:1,t:'Berline EV-312-OS : immatriculée au nom du Cabinet V.L. SARL, gérant Victor Lenoir.'},
- pons_car:{t:'La voiture du voisin, Gérard Pons : Peugeot grise DK-551-PN.'},
- voice:{t:'Message sur le répondeur à 3 h 12 : « Tu dors ? »'},
- julien_geo:{t:'Julien Ferrand vit à Montréal depuis août.'},
- delorme_clear:{t:'Delorme n\'a pas de compte NOCTIS, et ses articles datent d\'après les disparitions.'},
- theo_conf:{t:'Théo avoue : il revendait des données de sommeil à un laboratoire. Rien d\'autre.'},
- clara:{k:1,t:'Victime 5 restaurée : Clara Weiss, Strasbourg. « Suivie par le Dr V. L*****, 6 semaines. »'},
- card:{k:1,t:'Glissée sous ta porte : la carte du « Dr V. Lenoir, médecine du sommeil, rue des Tanneurs ».'},
- sacha:{t:'Sacha Roy dit savoir qui est le tueur. Elle accuse le support.'},
- sacha_pay:{t:'Sacha Roy était payée par le Cabinet V.L. jusqu\'en juin : une ancienne infirmière.'},
- ines:{k:1,t:'Inès a écrit le nom dans le noir : Dr VICTOR LENOIR.'},
- ordo:{k:1,t:'Dans ton bureau : une ordonnance de somnifères à ton nom, signée Dr V. Lenoir.'},
- pv:{k:1,t:'Un PV de stationnement à ton nom, rue des Tanneurs, le 14 septembre. Tu y es déjà allé·e.'},
- old_acc:{t:'Ta facture : abonnement NOCTIS Premium « offert par le Cabinet V.L. »… depuis septembre.'},
- seventh:{t:'Une septième photo sur le tableau : toi, endormi·e.'},
- /* indices cachés au dos des objets du bureau (on les trouve en les retournant) */
  r_dos:{t:'Au dos du rapport : les six disparitions ont toutes eu lieu à 3 h 12.'},
- photo_dos:{t:'Au dos de ta photo, une écriture inconnue : « Elle dort mieux que toi. » Quelqu\'un est entré chez toi.'},
- carnet_num:{t:'Dernière page de ton carnet : « 03 88 31 20 12 · rdv V.L. · 3 h 12 ». Tu ne te souviens pas l\'avoir écrit.'},
- pv_dos:{t:'Au verso du PV de la rue des Tanneurs : le véhicule verbalisé est la berline noire EV-312-OS.'},
+ conseil:{t:'Le Cabinet V.L. a envoyé à Adrien le lien pour installer NOCTIS.'},
+ vl_pay:{t:'Adrien payait 45 € par mois au « Cabinet V.L., médecine du sommeil ».'},
+ julien:{t:'Julien Ferrand menaçait Adrien par messages.'},
+ julien_geo:{t:'Julien Ferrand vit à Montréal depuis août.'},
+ lea_doc:{t:'Léa : le Cabinet V.L. lui a demandé si elle vivait seule, puis d\'installer NOCTIS.'},
+ lea_312:{t:'Léa : on a sonné à 3 h 12. La nuit suivante, à 3 h 12, sa porte s\'est déverrouillée.'},
+ delorme:{t:'Marc Delorme, journaliste, avait contacté Léa. Il enquête lui aussi.'},
+ delorme_clear:{t:'Les articles de Delorme datent toujours d\'après les disparitions.'},
+ samir_doc:{t:'Samir : le Cabinet V.L. suivait ses nuits et lui a fait installer NOCTIS.'},
+ samir:{t:'Samir : NOCTIS fiche chaque victime, puis fixe une « visite » à 3 h 12. Un sujet 7 se prépare.'},
+ theo_logs:{t:'Théo Marchal, du support, a consulté le compte de Samir. En pleine journée.'},
+ theo_conf:{t:'Théo avoue : il revendait des données de sommeil. Rien d\'autre.'},
+ tanneurs:{t:'Jo : le tueur signe OSSIAN et reçoit rue des Tanneurs. Des lits au sous-sol.'},
+ car:{t:'Une berline noire est garée sous ta fenêtre depuis le jour 3.'},
+ pv_dos:{t:'Au verso du PV : le véhicule verbalisé rue des Tanneurs est une berline noire, EV-312-OS.'},
+ photo_b:{t:'La photo de Delorme : une berline noire devant chez Léa, plaque EV-312-OS.'},
+ plate:{t:'La berline EV-312-OS appartient au Cabinet V.L. Gérant : Victor Lenoir.'},
+ pons_car:{t:'La voiture du voisin, Gérard Pons : une Peugeot grise, DK-551-PN.'},
+ clara:{t:'Victime 5 : Clara Weiss, Strasbourg. Suivie par le « Dr V. L. ».'},
+ admin:{t:'Serrure de Clara : un compte « admin_vl » l\'ouvre chaque nuit à 3 h 12.'},
+ registre:{t:'Le registre de Théo : admin_vl, créé par le Cabinet V.L., a ouvert les six portes à 3 h 12.'},
+ faux:{t:'Les faux mails de 3 h 12 sont tous partis du compte admin_vl, au Cabinet V.L.'},
+ sacha:{t:'Sacha Roy travaillait au Cabinet V.L. Elle a prévenu des victimes.'},
+ sacha_pay:{t:'Sacha Roy : infirmière de nuit au Cabinet V.L. jusqu\'en juin.'},
+ soussol:{t:'Photo de Sacha : les lits du sous-sol, rue des Tanneurs, et la blouse du Dr V. Lenoir.'},
+ ines:{t:'Inès a écrit le nom dans le noir : Dr VICTOR LENOIR.'},
+ /* indices bonus : ton propre passé avec le cabinet */
+ photo_dos:{t:'Au dos de ta photo, une écriture inconnue : « Elle dort mieux que toi. »'},
+ carnet_num:{t:'Dans ton carnet : « 03 88 31 20 12, rdv V.L., 3 h 12 ». Tu ne te souviens pas l\'avoir écrit.'},
+ pv:{t:'Un PV à ton nom, rue des Tanneurs, le 14 septembre. Tu y es déjà allé·e.'},
+ old_acc:{t:'Ton abonnement NOCTIS date de septembre, « offert par le Cabinet V.L. ».'},
+ fact_dos:{t:'Au dos de la facture NOCTIS : « Parrainage : Dr V. Lenoir, code VL-0312 ».'},
+ ordo:{t:'Une ordonnance à ton nom, signée Dr V. Lenoir. Tu as été son patient : tu peux témoigner.'},
+ voice:{t:'Message sur le répondeur à 3 h 12 : « Tu dors ? »'},
+ card:{t:'Glissée sous ta porte : la carte du « Dr V. Lenoir, médecine du sommeil ».'},
  card_dos:{t:'Au verso de la carte du Dr Lenoir : une empreinte de pouce rouge sombre.'},
- fact_dos:{t:'Au dos de la facture NOCTIS : « Parrainage : Dr V. Lenoir · code VL-0312 ».'}
+ moi_trajet:{t:'Ton téléphone : une heure passée au 14, rue des Tanneurs, le 14 septembre.'},
+ moi_photo:{t:'Dans ton téléphone, une photo de toi, endormi·e, prise à 3 h 12.'},
+ seventh:{t:'Une septième photo sur le tableau : toi, endormi·e.'}
 };
-const KEY_EVID=Object.keys(EVID).filter(k=>EVID[k].k);
 
-/* Questions ouvertes du carnet (pas d'objectif imposé) */
-const QUEST=[
- {d:2,q:'Qui a conseillé NOCTIS à Adrien ?',ok:['vl_pay','same_doc']},
- {d:2,q:'Adrien avait-il des ennemis ?',ok:['julien']},
- {d:3,q:'Qui consulte les comptes des victimes ?',ok:['theo_logs','admin']},
- {d:3,q:'Que contient le fichier de Samir ?',ok:['samir']},
- {d:4,q:'Que dit le journal de Jo ?',ok:['tanneurs']},
- {d:4,q:'À qui appartient la berline noire ?',ok:['plate']},
- {d:5,q:'Qui est la cinquième victime ?',ok:['clara']},
- {d:5,q:'Peut-on faire confiance à Sacha ?',ok:['sacha_pay']},
- {d:6,q:'Pourquoi NOCTIS m\'a choisi·e ?',ok:['ordo','pv','old_acc']},
- {d:6,q:'Qui est le tueur ?',ok:['ines','plate','card']}
-];
-
-/* Courriels, par jour */
+/* Courriels, par jour. h : heure d'envoi. fake : réécrit par NOCTIS (jour 5). */
 const MAILS=[
- {d:1,id:'m1',from:'Cdt. Hélène Morane',s:'Ta mission',b:()=>`${N()},
+ {d:1,id:'m1',from:'Cdt. Hélène Morane',h:'21:40',s:'Ta mission',b:()=>`${N()},
 
-Le PC du bureau est propre. Ce soir, tu crées un compte NOCTIS sous couverture, comme n'importe quel insomniaque. Tu réponds à leurs questions, tu fais ce que l'appli te dit.
+Le PC du bureau est propre. Voilà ce que tu as dessus :
+- Dossiers : les fiches des six disparus.
+- Carnet : tes indices. C'est là que tu réponds à ma question du jour.
+- NOCTIS : l'appli qu'ils avaient tous. Crée un compte sous couverture, en dernier.
 
-Rien d'autre. On observe d'abord. Ensuite tu rentres dormir.
+Ouvre une fiche, réponds à la question, crée le compte, puis va dormir.
 
 H. Morane
 Brigade numérique`},
- {d:1,id:'m2',from:'NOCTIS',s:'Bienvenue parmi nous 🌙',need:'account',b:()=>`Bonsoir ${N()},
+ {d:1,id:'m2',from:'NOCTIS',h:'22:30',s:'Bienvenue parmi nous 🌙',need:'account',b:()=>`Bonsoir ${N()},
 
 Merci d'avoir rejoint NOCTIS. Votre profil de sommeil est créé. Cette nuit, nous apprenons à vous connaître.
 
 Respirez. Vous n'êtes plus seul·e.
 
 L'équipe NOCTIS`},
- {d:2,id:'m3',from:'Cdt. Hélène Morane',s:'Console de diagnostic',b:()=>`Le technicien qui nous a aidés à saisir les serveurs dit que l'appli NOCTIS a une console de diagnostic cachée. Elle s'ouvre quand l'appli plante.
+ {d:2,id:'m3',from:'Cdt. Hélène Morane',h:'21:40',s:'Le téléphone d\'Adrien',b:()=>`Le téléphone d'Adrien Morel est sur ton bureau, sous scellé. Son relevé bancaire est sur l'armoire.
 
-D'après ses notes : « utilisateurs », « profil », « journal », « messages », « paiements ». Il y en a sûrement d'autres. Les techniciens laissent toujours des traces.
-
-Commence par Adrien Morel. On a aussi posé son relevé bancaire dans l'armoire.
+Le support de NOCTIS risque de te contacter. Réfléchis à ce que tu veux lui dire.
 
 H. M.`},
- {d:2,id:'m4',from:'Théo · Support NOCTIS',s:'Besoin d\'aide ?',b:()=>`Bonsoir ${N()},
+ {d:2,id:'m4',from:'Théo, support NOCTIS',h:'19:05',s:'Besoin d\'aide ?',b:()=>`Bonsoir ${N()},
 
 Je vois que votre compte a été créé hier soir${D.city?' depuis '+D.city:''}, vers ${S.st.first||'22 h'}. Tout se passe bien ?
 
-Si l'appli plante, pas de panique : tapez « aide » dans la console. Les curieux aiment aussi la commande « logs ».
-
 Bonne nuit !
 Théo Marchal, support`},
- {d:3,id:'m5',from:'Marc Delorme',s:'NOCTIS · on devrait parler',b:()=>`Bonjour,
+ {d:3,id:'m5',from:'Marc Delorme',h:'18:20',s:'NOCTIS, on devrait parler',b:()=>`Bonjour,
 
 Je suis journaliste au Courrier de l'Est. Je sais que la brigade a repris l'affaire NOCTIS. J'ai couvert Lille et Marseille.
 
-Une seule question : qui paye NOCTIS ? Ce n'est pas gratuit, ce genre d'appli. Regardez les paiements.
-
-Je vous ai laissé un message sur votre fixe.
+Je vous appelle ce soir.
 M. Delorme`},
- {d:3,id:'m6',from:'Cdt. Hélène Morane',s:'Fichier de Samir',b:()=>`Le labo a récupéré un fichier chiffré sur le PC de Samir Haddad : samir.enc. Je te l'ai mis dans Dossiers > Téléchargements.
-
-Pour le déchiffrer, il faut une clé de quatre chiffres. On ne l'a pas.
+ {d:3,id:'m6',from:'Cdt. Hélène Morane',h:'21:40',s:'Fichiers police',b:()=>`Je t'ai ouvert l'accès aux Fichiers police : plaques et personnes.
 
 Autre chose : tu as l'air fatigué·e ces jours-ci. Tu dors ?
 H. M.`},
- {d:4,id:'m7',from:'Cdt. Hélène Morane',s:'Fichiers police',b:()=>`Je t'ai ouvert l'accès aux fichiers police sur ton poste (icône « Fichiers police »). Immatriculations et personnes.
+ {d:3,id:'m7',from:'Théo Marchal',h:'14:12',s:'Vous êtes de la police',when:()=>S.ch.theo==='police',b:()=>`Vous me l'avez dit, alors je vous le dis aussi. Je revendais des données de sommeil anonymisées à un laboratoire. C'est mal, je sais.
 
-Les voisins signalent une voiture qui tourne la nuit autour de ton immeuble. Si tu relèves une plaque, vérifie-la.
-H. M.`},
- {d:4,id:'m8',from:'(sans expéditeur)',s:'Tu dors ?',b:()=>`Tu dors ?`},
- {d:5,id:'m9',from:'Théo Marchal',s:'Je dois vous dire quelque chose',b:()=>`Je sais que vous êtes de la police. J'ai consulté les comptes des victimes, c'est vrai. Je revendais des données de sommeil anonymisées à un laboratoire. C'est mal, je sais.
+J'ai eu peur, j'ai effacé le registre des accès cette nuit. Je suis désolé. Mais je témoignerai s'il le faut.
 
-Mais je ne me connecte jamais la nuit. Les connexions de 3 h 12, ce n'est pas moi. C'est un compte administrateur que je n'ai pas le droit d'ouvrir. Il appartient au cabinet qui nous a financés.
-
-Il y avait un papier avec son mot de passe, je l'ai jeté. Je n'aurais pas dû garder ce poste.
+Je ne me connecte jamais la nuit. Celui qui ouvre les comptes à 3 h 12, ce n'est pas moi.
 Théo`},
- {d:5,id:'m10',from:'Cdt. Hélène Morane',s:'Victime 5',b:()=>`Le compte de la cinquième victime a été supprimé du serveur, son nom avec. Le labo dit que la console peut « restaurer » un compte supprimé, si on lui donne le prénom exact.
+ {d:4,id:'m8',from:'(sans expéditeur)',h:'03:12',s:'Tu dors ?',b:()=>`Tu dors ?`},
+ {d:5,id:'m9',from:'Théo Marchal',h:'16:30',s:'Je dois vous dire quelque chose',when:()=>S.ch.theo!=='police',b:()=>`Je crois que vous n'êtes pas insomniaque. Tant mieux.
 
-Le journal de la victime est toujours là. Lis-le attentivement.
+J'ai revendu des données de sommeil à un laboratoire. Mais les portes, ce n'est pas moi. Je joins le registre des accès : chaque nuit, à 3 h 12, un compte admin_vl ouvre une serrure. Il a été créé par le cabinet qui nous finance.
+Théo`},
+ {d:5,id:'m10',from:'Cdt. Hélène Morane',h:'21:40',s:'Victime 5',b:()=>`Le compte de la cinquième victime a été supprimé du serveur, son nom avec. Il reste son téléphone.
+
+Le labo pense que la réponse est sur l'écran verrouillé.
 H. M.`},
- {d:6,id:'m11',from:'Cdt. Hélène Morane',s:'Dernière nuit',b:()=>`Le procureur attend ton rapport ce soir, avant 3 h 12. Icône « Rapport » sur ton bureau.
+ {d:5,id:'f1',fake:1,from:'Cdt. Hélène Morane',h:'03:12',s:'Affaire classée',b:()=>`${N()},
 
-Un seul nom. Si tu te trompes, l'affaire est classée et il continue.
+L'enquête est terminée. Vous pouvez dormir. Laissez la porte ouverte, un collègue passera cette nuit.
+
+H. Morane`},
+ {d:5,id:'f2',fake:1,from:'Marc Delorme',h:'03:12',s:'Je me suis trompé',b:()=>`NOCTIS est une bonne application. Je dors très bien. Vous devriez dormir aussi.
+
+M. Delorme`},
+ {d:5,id:'f3',fake:1,from:'Maman',h:'03:12',s:'Ouvre-lui',b:()=>`Mon enfant,
+
+Le docteur va passer. Il est très gentil. Ouvre-lui.
+
+Maman`},
+ {d:6,id:'m11',from:'Cdt. Hélène Morane',h:'21:40',s:'Dernière nuit',b:()=>`Le procureur attend ton rapport ce soir. Icône « Rapport » sur ton bureau.
+
+Un seul nom, et trois preuves : son lien avec les victimes, comment il ouvre les portes, sa présence sur les lieux.
 
 Et ${N()}… ferme ta porte à clé.
 H. M.`},
- {d:6,id:'m12',from:'Sacha Roy',s:'Ne viens pas',b:()=>`Ne viens pas rue des Tanneurs. Ne lui ouvre pas.
+ {d:6,id:'m12',from:'Sacha Roy',h:'20:15',s:'Le sous-sol',when:()=>S.ch.sacha==='trust',b:()=>`Merci de m'avoir crue.
 
-Je t'ai menti hier. Je n'étais pas sûre de toi. J'ai travaillé pour lui. Il m'a dit de ne jamais descendre au sous-sol.
+Il s'appelle Victor Lenoir. Ils sont au sous-sol, au 14, rue des Tanneurs. Vivants, je crois. Je guiderai tes collègues jusqu'à eux.
 
-Je suis descendue.`}
+Une voiture me suit depuis hier. Elle sait sûrement où tu es, maintenant.`}
 ];
 
-/* Utilisateurs visibles dans la console */
+/* Utilisateurs visibles dans la communauté NOCTIS */
 const USERS=[
  {id:'amorel',v:'adrien',n:'Adrien Morel',c:'Lyon',st:'inactif depuis le 2 oct., 03:12',d:2},
  {id:'lfontaine',v:'lea',n:'Léa Fontaine',c:'Lille',st:'inactif depuis le 19 oct., 03:12',d:2},
@@ -197,9 +156,7 @@ const USERS=[
  {id:'mbernard',n:'Michel Bernard',c:'Dijon',st:'actif · endormi',d:2},
  {id:'kchen',n:'Kim Chen',c:'Paris',st:'actif · éveillé',d:2},
  {id:'aperrin',n:'Anne Perrin',c:'Tours',st:'actif · endormie',d:2},
- {id:'t.marchal',n:'Théo Marchal',c:'Lyon',st:'équipe · support',d:2,staff:1},
- {id:'sroy',n:'Sacha Roy',c:'(variable)',st:'actif · éveillé·e',d:5},
- {id:'admin_vl',n:'(administrateur)',c:'—',st:'équipe · masqué',d:3,staff:1,hidden:1}
+ {id:'sroy',n:'Sacha Roy',c:'(variable)',st:'actif · éveillé·e',d:5}
 ];
 
 /* Textes de fin */
@@ -207,11 +164,11 @@ const ENDS={
  dawn:{t:'L\'aube',cls:'',st:'CLASSÉ',
   d7:()=>`Victor Lenoir a été arrêté à 6 h 02, dans son cabinet, rue des Tanneurs.\nTon dossier était complet. Au sous-sol, la brigade a trouvé six lits, et six personnes endormies sous sédatifs. Vivantes.\nLe septième lit portait ton nom. Il était fait.`,
   last:'Jour 7, 9 h 40. Le sujet 7 a dormi huit heures d\'affilée. Personne n\'est venu. — fin de la surveillance',
-  p:()=>`Tu as tout relié : le cabinet, la berline, l'ordonnance à ton nom, le compte admin. Adrien, Léa, Samir, Jo, Clara et Inès rentrent chez eux. NOCTIS s'est désinstallé tout seul à 6 h 02.`},
+  p:()=>`Le bon nom, trois preuves, et des gens prêts à témoigner. Adrien, Léa, Samir, Jo, Clara et Inès rentrent chez eux. NOCTIS s'est désinstallé tout seul à 6 h 02.`},
  good:{t:'Le septième dossier',cls:'',st:'VISITE REPORTÉE',
-  d7:()=>`Victor Lenoir a été arrêté à 6 h 02, rue des Tanneurs.\nMais le dossier était mince : il sera libre dans 48 heures.\nSur son bureau, sept dossiers. Le septième porte ton nom, et une nouvelle date.`,
+  d7:()=>`Victor Lenoir a été arrêté à 6 h 02, rue des Tanneurs.\nMais le dossier ne tenait pas : il sera libre dans 48 heures.\nSur son bureau, sept dossiers. Le septième porte ton nom, et une nouvelle date.`,
   last:'Jour 9, 3 h 12. Visite reportée, pas annulée. — V.',
-  p:()=>`Tu avais le bon nom, pas assez de preuves (${keyCount()}/${KEY_EVID.length} indices clés). Les disparus n'ont pas été retrouvés. Lui sait où tu dors.`},
+  p:()=>`Tu avais le bon nom. ${proofCount()<3?`Mais il manquait : ${SLOTS.filter(s=>!slotOk(s)).map(s=>s.q.toLowerCase()).join(' ; ')}.`:'Mais personne n\'était là pour témoigner avec toi.'} Les disparus n'ont pas été retrouvés. Lui sait où tu dors.`},
  wrong:{t:'Fausse piste',cls:'bad',st:'DISPARU·E',
   d7:()=>WRONG[S.accName]?WRONG[S.accName]():`À 6 h 02, la police a cherché « ${S.accName||'?'} » partout.\nPersonne ne porte ce nom. Personne n'a été arrêté.\nLe Dr Lenoir, lui, a eu toute la nuit.`,
   last:'Jour 7, 3 h 12. Merci pour la diversion. — V.',
@@ -225,9 +182,9 @@ const ENDS={
   last:'Jour 7, 3 h 12. Synchronisation complète. Le sujet ne se réveillera pas. — V.',
   p:()=>'Tu as laissé NOCTIS te connaître entièrement. Tu n\'es plus l\'enquêteur : tu es le septième sujet.'},
  door:{t:'La porte',cls:'bad',st:'VISITE EFFECTUÉE',
-  d7:()=>`On a frappé. Tu as ouvert.\nSur le palier, personne. Seulement l'odeur de la pluie,\net des traces mouillées qui entrent dans le bureau, derrière toi.`,
-  last:()=>`Jour ${S.day}, 3 h 12. Elle m'a ouvert. — V.`,
-  p:()=>'Tu as ouvert la porte au lieu de finir l\'enquête. Il n\'attendait que ça.'}
+  d7:()=>!S.endDoor?`Ton rapport est parti à 2 h 50. Il l'a su avant le procureur.\nTu avais pris trop de risques : il connaissait ton nom, ton visage, ta fenêtre.\nÀ 3 h 12, ta porte s'est déverrouillée toute seule.`:`On a frappé. Tu as ouvert.\nSur le palier, personne. Seulement l'odeur de la pluie,\net des traces mouillées qui entrent dans le bureau, derrière toi.`,
+  last:()=>S.endDoor?`Jour ${S.day}, 3 h 12. On m'a ouvert. — V.`:'Jour 7, 3 h 12. Je savais où te trouver. — V.',
+  p:()=>!S.endDoor?`Trop de risques pris (danger ${danger()} sur 4). Le nom écrit dans le rapport n'y changeait plus rien : il est arrivé avant la police.`:'Tu as ouvert la porte au lieu de finir l\'enquête. Il n\'attendait que ça.'}
 };
 const WRONG={
  julien:()=>`À 6 h 02, la police canadienne a interpellé Julien Ferrand à Montréal.\nIl n'avait pas quitté le pays depuis août. Il a été relâché à midi.\nÀ 3 h 12, ta porte s'est déverrouillée toute seule.`,
@@ -237,4 +194,3 @@ const WRONG={
  sacha:()=>`Sacha Roy a été arrêtée à 6 h 02. Elle hurlait « le sous-sol, le sous-sol ».\nPersonne ne l'a écoutée. C'était la seule à savoir où ils dormaient.\nÀ 3 h 12, ta porte s'est déverrouillée toute seule.`
 };
 const END_ORDER=['dawn','good','wrong','bad','sync','door'];
-const keyCount=()=>KEY_EVID.filter(k=>S.ev[k]).length;

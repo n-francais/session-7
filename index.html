@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Session 7</title>
-<meta name="claude:search" content="Session 7 est un jeu d'horreur et d'enquête dans le navigateur. Le joueur, enquêteur de la brigade numérique, infiltre l'application de sommeil NOCTIS liée à six disparitions. Il fouille à la première personne un bureau en 3D réaliste (modèles Poly Haven, pluie, voiture sous la fenêtre, répondeur avec de vraies voix), puis utilise un faux bureau d'ordinateur : création de compte, messagerie, console cachée aux commandes libres, fichiers police, carnet d'enquête et rapport au procureur. Six nuits, cinq faux suspects, six fins. Le jeu réagit à ce que le navigateur sait du joueur sans rien envoyer.">
+<meta name="claude:search" content="Session 7 est un jeu d'horreur et d'enquête dans le navigateur. Le joueur, enquêteur de la brigade numérique, infiltre l'application de sommeil NOCTIS liée à six disparitions. Il fouille à la première personne un bureau en 3D réaliste (modèles Poly Haven, pluie, voiture sous la fenêtre, répondeur avec de vraies voix), fouille les téléphones des disparus, répond à une question par nuit et fait des choix qui décident de la fin. Six nuits, cinq faux suspects, six fins. Le jeu réagit à ce que le navigateur sait du joueur sans rien envoyer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Special+Elite&family=Karla:wght@400;600;700&family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&family=Stardos+Stencil:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -64,7 +64,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #onote::before{content:'';position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;background:#f2ead2b8;transform:rotate(-2deg);box-shadow:0 1px 3px #0004}
 #onote b{display:block;font:400 17px 'Stardos Stencil',Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;padding-bottom:5px;border-bottom:1px dashed #8a6a3a88}
 #onote .new{display:inline-block;margin-top:10px;padding:3px 9px 2px;border:2px solid #a3261c;border-radius:3px;color:#a3261c;font:14px 'Stardos Stencil',Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-2deg);opacity:.9}
-#ohint{position:absolute;left:50%;top:62px;transform:translateX(-50%);padding:10px 18px;border-radius:4px;background:rgba(20,15,10,.8);border:1px solid #c9a86a44;font:600 15px/1.9 Nunito,sans-serif;color:#ead9b2;text-align:center;pointer-events:none;max-width:calc(100% - 32px);box-shadow:0 10px 26px #0009}#ohint .m,.touch #ohint .d{display:none}.touch #ohint .m{display:inline}
+#ohint{position:absolute;left:50%;top:62px;transform:translateX(-50%);padding:10px 18px;border-radius:4px;background:rgba(20,15,10,.8);border:1px solid #c9a86a44;font:600 15px/1.9 Nunito,sans-serif;color:#ead9b2;text-align:center;pointer-events:none;max-width:calc(100% - 32px);box-shadow:0 10px 26px #0009}#ohint .m,.touch #ohint .d{display:none}.touch #ohint .m{display:inline}@media(pointer:coarse){.ld{display:none}}.touch #ohint{top:auto;bottom:178px;width:max-content;padding:6px 14px;line-height:1.5}
 #xh{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#efe3c2b0;box-shadow:0 0 4px #000;pointer-events:none;transition:all .15s}#xh.on{width:24px;height:24px;margin:-12px;background:none;border:2px solid #efe3c2;box-shadow:0 0 10px #000a,inset 0 0 6px #0006}
 #joy{position:absolute;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;border:2px solid #e8d6ae55;background:rgba(20,15,10,.35);display:none;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#e8d6ae33;border:2px solid #e8d6ae99}
@@ -382,6 +382,77 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .rpaper .stampbtn{font-size:20px;min-height:46px}
 .bigstamp{position:absolute;right:24px;top:46%;transform:rotate(-14deg);border:4px solid #a3261c;color:#a3261c;padding:4px 16px;font:700 clamp(26px,5vw,40px) 'Stardos Stencil',sans-serif;opacity:.85;border-radius:6px}
 @media(max-width:700px){.mail .wb{grid-template-columns:minmax(0,1fr)}.cgrid{padding-left:56px}}
+/* ---------- Post-it, téléphones, carnet, choix ---------- */
+.oh .k .syncv{padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(min-width:900px){#ohint{width:max-content;max-width:calc(100% - 620px)}}
+.toast{pointer-events:none}
+#toasts{position:fixed!important;z-index:62!important}
+#todo{position:fixed;z-index:20;left:14px;top:62px;width:270px;padding:12px 14px 14px;background:linear-gradient(172deg,#f6e684,#ecd566);color:#2a2418;box-shadow:0 12px 26px #0009;transform:rotate(-.6deg);font:16px/1.35 Karla,sans-serif}
+#todo[hidden],#threat[hidden],.uip[hidden]{display:none}
+#todo.inpc{left:auto;right:28px;top:62px;width:214px;transform:none}
+#todo button{font:inherit;color:inherit;cursor:pointer}
+.tdh{display:block;width:100%;text-align:left;background:none;border:0;padding:0}.tdh b{display:block;font:700 24px/1 Caveat,cursive;color:#a3261c}.tdh span{font-weight:700}
+#todo ol{list-style:none;margin:10px 0 0;padding:0}#todo li{position:relative;padding:3px 0 3px 24px}
+#todo li::before{content:'';position:absolute;left:0;top:7px;width:14px;height:14px;border:2px solid #2a2418;border-radius:2px}
+#todo li.ok{opacity:.6;text-decoration:line-through}#todo li.ok::before{background:#2a2418}
+#todo li.now{font-weight:700}#todo li small{display:block;font:15px/1.35 Karla,sans-serif}
+#todo li.odd button{background:none;border:0;padding:0;text-align:left;font:700 24px/1.1 Caveat,cursive;color:#a3261c}#todo li.odd::before{border-color:#a3261c}
+.tdn{margin:6px 0 0}.tdb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tdb button{min-height:36px;padding:4px 12px;border:1px solid #2a241888;border-radius:3px;background:#fff6}.tdb button:hover{background:#fffc}
+.uip{position:fixed;inset:0;z-index:45;display:grid;place-items:center;overflow:auto;padding:16px;background:#060504d9}
+#tel{background:#060504b8}
+.uip button{cursor:pointer}.uip :focus-visible,#todo :focus-visible{outline:3px solid #ff8d84;outline-offset:2px}
+/* téléphone */
+.telw{display:grid;grid-template-columns:250px minmax(0,350px);gap:34px;align-items:center}
+.tside{color:#f3e6c6;font:17px/1.45 Karla,sans-serif}.tside h2{margin:0 0 14px;font:700 28px/1.15 'Stardos Stencil',sans-serif;color:#f3e6c6}
+.ttabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.ttabs button{min-height:40px;padding:4px 14px;border:1px solid #c9a86a88;border-radius:3px;background:none;color:#f3e6c6;font:inherit}.ttabs .on{background:#c9a86a;color:#241a10}
+.tclose{min-height:44px;padding:0 18px;border:0;border-radius:3px;background:#a3261c;color:#fff;font:700 16px Karla,sans-serif}
+.tphone{position:relative;height:min(660px,calc(100vh - 40px));padding:12px;border-radius:38px;background:#16171b;box-shadow:0 0 0 2px #3a3c44,0 30px 70px #000;display:flex;flex-direction:column}
+.tphone.bag::before{content:'SCELLÉ';position:absolute;top:-12px;right:30px;padding:3px 14px;background:#c3291e;color:#fff;font:700 18px 'Stardos Stencil',sans-serif;transform:rotate(3deg)}
+.tscreen{flex:1;overflow:auto;border-radius:26px;background:#12141c;color:#ece8ff;font:16px/1.4 Nunito,sans-serif;scrollbar-width:thin}
+.tnav{padding-top:8px;text-align:center}.tnav button{min-height:40px;padding:0 26px;border:0;border-radius:20px;background:#2a2c35;color:#ece8ff;font:600 15px Nunito,sans-serif}.tnav button:disabled{opacity:.35;cursor:default}
+.thome,.tlock{padding:26px 22px}.tclk{display:block;font:600 52px/1 Nunito,sans-serif;margin-bottom:12px}
+.tapps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 10px;margin-top:26px}.tapps button{display:grid;justify-items:center;gap:6px;background:none;border:0;color:inherit;font:600 14px Nunito,sans-serif}
+.ta{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;background:#2f6db0}.ta svg{width:34px;height:34px}.ta-photo{background:#b0563f}.ta-pay{background:#2f7d55}.ta-map{background:#2d5a86}.ta-nx{background:none}.ta-nx svg{width:62px;height:62px}
+.tapp{padding:20px 16px}.tapp h3{margin:0 0 12px;font:800 24px Nunito,sans-serif}.tapp h4{margin:0 0 10px;font:700 17px Nunito,sans-serif}
+.trow{display:block;width:100%;text-align:left;padding:12px 4px;background:none;border:0;border-bottom:1px solid #ffffff1c;color:inherit;font:inherit}.trow:hover{background:#ffffff0d}.trow b{display:block;font-weight:700}.trow small{display:block;font-size:14px;color:#b4b0cc}
+.trow small,.trow b{overflow-wrap:anywhere}.trow.pay{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.tb{max-width:84%;margin:0 0 10px;padding:9px 13px;border-radius:16px;background:#262a3a}.tb.moi{margin-left:auto;background:#2f5d94}.tb small{display:block;font-size:13px;color:#c0bcd8}
+.tk{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:10px;background:#f3e7c4;color:#a3261c;font:700 13px Nunito,sans-serif}
+.tph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tph button{padding:0;border:0;background:none;aspect-ratio:1;border-radius:8px;overflow:hidden}.tph svg,.tbig svg{display:block;width:100%;height:100%}.tbig{aspect-ratio:4/3;border-radius:10px;overflow:hidden}
+.tcap{margin:12px 0 0;color:#c9c5e0}.tj{margin:0;white-space:pre-wrap;font:16px/1.6 Nunito,sans-serif}.tdark{display:block;margin:6px 0;font-weight:800;user-select:none}
+.tj.mir{transform:scaleX(-1)}
+.tlum{display:block;margin-top:18px;font-weight:700}.tlum input{display:block;width:100%;height:36px;accent-color:#b9a8ff}.tbtn{margin-top:16px;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#b9a8ff;color:#1b1838;font:800 15px Nunito,sans-serif}
+.tnotes{padding:12px 14px;border-radius:16px;background:#ffffff14}.tnotes small{color:#b4b0cc}.tnotes p{margin:6px 0 0}
+#tform{display:grid;gap:10px;margin-top:20px}#tform input{min-height:46px;padding:0 14px;border:1px solid #ffffff44;border-radius:12px;background:#0008;color:#fff;font:600 20px Nunito,sans-serif;text-align:center}#tform button{min-height:46px;border:0;border-radius:23px;background:#b9a8ff;color:#1b1838;font:800 16px Nunito,sans-serif}.terr{min-height:1.4em;color:#ff9c93;text-align:center}
+/* carnet */
+.cv{display:flex;flex-direction:column;width:min(1000px,100%);height:min(720px,calc(100vh - 32px));background:#fbf7ea;color:#26231c;font:16px/1.45 Karla,sans-serif;box-shadow:0 30px 80px #000}
+.cvh{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;background:#7a4526;color:#fff}.cvh h2{margin:0;font:700 25px/1.2 'Stardos Stencil',sans-serif}
+.cvh button,.cvb button{flex:none;min-height:42px;padding:0 18px;border:1px solid currentColor;border-radius:3px;background:none;color:inherit;font:600 16px Karla,sans-serif}
+.cvin{flex:1;overflow:auto;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px 30px;align-content:start;padding:18px 24px}.cvin h3{margin:0 0 6px;font:700 28px/1.1 Caveat,cursive;color:#a3261c}.cvin ul{margin:0 0 20px;padding-left:18px}.cvin li{margin-bottom:8px}.cvin li.clr{color:#6f695b}.cvin li.clr b{text-decoration:line-through}.cvin section>p{margin:0 0 12px}
+.cl{display:block;width:100%;margin-bottom:8px;padding:10px 12px;text-align:left;background:#fffdf4;border:1px solid #cfc4a4;border-radius:3px;color:#26231c;font:16px/1.4 Karla,sans-serif}.cl:not(:disabled):hover{border-color:#a3261c}.cl.sel{background:#fbe3dc;border-color:#a3261c;box-shadow:inset 0 0 0 1px #a3261c}.cl:disabled{cursor:default}.cl i{font:700 14px Karla,sans-serif;color:#7a5a10}
+.cvok{padding:12px 14px;background:#e2efdc;font-weight:600}.cvb{display:flex;align-items:center;gap:14px;padding:12px 24px;border-top:1px solid #cfc4a4;background:#f1e6c6}.cvb p{flex:1;margin:0}.cvb .no{color:#a3261c;font-weight:700}
+.cvb .cvgo{background:#a3261c;border-color:#a3261c;color:#fff}.cvb .cvgo:disabled{background:#cbbf9f;border-color:#cbbf9f;color:#5c543f;cursor:default}
+/* appels et choix */
+.dw{width:min(1000px,100%)}.dsay{padding:24px 30px;background:linear-gradient(#efe6cf,#e2d6b7);color:#2b2218}.dsay b{font:700 18px Karla,sans-serif;color:#6a4a28}.dsay p{margin:6px 0 0;font:20px/1.5 'Special Elite',monospace}
+.dw h2{margin:28px 0 16px;font:700 32px/1.15 'Stardos Stencil',sans-serif;color:#f3e6c6}.dopts{display:grid;grid-template-columns:1fr 1fr;gap:20px}.dopts.one{display:block;margin-top:18px}
+.dopts button{display:flex;gap:16px;text-align:left;padding:22px 24px;border:3px solid #0000;background:linear-gradient(172deg,#dcbd80,#c4a265) padding-box;color:#241a10;font:17px/1.45 Karla,sans-serif}.dopts button:hover{border-color:#a3261c}
+.dopts i{flex:none;width:42px;height:42px;border:2px solid #a3261c;border-radius:4px;color:#a3261c;font:700 25px/38px 'Stardos Stencil',sans-serif;text-align:center}.dopts button:hover i{background:#a3261c;color:#fff}.dopts b{display:block;font:700 23px/1.2 'Stardos Stencil',sans-serif;color:#8c1d14}.dopts small{display:block;margin-top:8px;font-size:17px}.dopts.one button{padding:12px 24px}
+.dfoot{margin:18px 0 0;color:#e8d6ae;font:17px Karla,sans-serif}
+/* jour 4 */
+#threat{position:fixed;z-index:60;top:60px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 32px));padding:12px 16px;border-radius:4px;background:#140404f2;border:1px solid #ff3b3b66;color:#ffd9d4;font:17px/1.35 'Special Elite',monospace;text-align:center;pointer-events:none}
+#threat b{font-weight:400}#threat.at{background:#2a0505f5;border-color:#ff3b3b}.thb{height:3px;margin:10px 0 8px;background:#ffffff1f}.thb i{display:block;height:100%;margin:auto;background:#ff3b3b;transition:width 1s linear}
+#thS{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 18px;font:600 15px Karla,sans-serif;color:#ff9c93}#thS .ok{color:#9fe0ae}
+/* mails et rapport */
+.mfake{justify-self:start;align-self:start;margin:16px;min-height:42px;padding:0 18px;border:0;border-radius:3px;background:#a3261c;color:#fff;font:700 15px Karla,sans-serif;cursor:pointer}.mflag{margin:16px;font-weight:700;color:#a3261c}
+.rh{margin:16px 0 6px;font:700 18px 'Stardos Stencil',sans-serif;color:#a3261c}.rslot{display:block;margin-bottom:10px}.rslot span{display:block;margin-bottom:3px}.rslot select{width:100%;min-height:40px;padding:4px 8px;border:1px solid #cfc7b5;border-radius:4px;background:#fff;color:#1d1a16;font:16px Karla,sans-serif}
+/* fin : parcours */
+.endfate{margin:26px 0;text-align:left;font:17px/1.5 Karla,sans-serif}.endfate h3{margin:22px 0 10px;font:700 25px 'Stardos Stencil',sans-serif;color:#f3e6c6}.endfate p{margin:0 0 6px;color:#e4d8bd}
+.tree{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px}.trd{padding:14px 16px;background:linear-gradient(172deg,#dcbd80,#c4a265);color:#241a10}.trd b{display:block;font:700 21px 'Stardos Stencil',sans-serif;color:#8c1d14}.trd small{font-size:15px}
+.tro{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tro>div{padding:14px 16px;border:1px solid #6d5a38;color:#b3a585}.tro .me{border:2px solid #c3291e;color:#eadfc6;background:#1d1210}.tro b{display:block;font-size:17px}.tro span{display:block;margin-top:4px}.tro em{display:block;margin-top:6px;font-style:normal;font-weight:700}.tro i{font-style:normal;margin-right:12px}.al{color:#9fe0ae}.da{color:#ff9c93}.pr{color:#ffd37a}.trs{margin-top:14px!important}
+@media(max-width:760px){.uip{place-items:start center;padding:12px}.telw{grid-template-columns:minmax(0,1fr);gap:14px;width:min(360px,100%)}.tside h2,.tgoal{display:none}.tside{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}.ttabs{margin:0}.tphone{height:calc(100vh - 130px)}
+ .cv{height:calc(100vh - 24px)}.cvin{grid-template-columns:minmax(0,1fr);padding:14px}.cvh{padding:12px 14px}.cvh h2{font-size:20px}.cvb{flex-wrap:wrap;padding:10px 14px}.cvb p{flex-basis:100%}.cvb p:empty{display:none}
+ .dopts,.tro,.tree{grid-template-columns:minmax(0,1fr)}.dsay{padding:18px}.dsay p{font-size:18px}.dopts button{padding:16px}
+ #todo{width:min(230px,58vw);left:10px;top:56px;padding:10px 12px;font-size:15px}#todo.inpc{left:0;right:0;top:auto;bottom:0;width:auto;height:112px;overflow:auto;padding:8px 12px}#todo.inpc:not(.min){height:auto;max-height:70vh}#todo.inpc .tdn{margin:2px 0 0}#todo.inpc .tdb{margin-top:5px}.tdh b{display:inline;margin-right:8px}#pc{padding-bottom:112px}#threat{top:auto;bottom:190px}}
 </style>
 </head>
 <body>
@@ -434,7 +505,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="files" id="files"></div>
   <div class="bact"><button class="stampbtn" id="bgo" hidden>Aller au bureau</button></div>
 </div></div>
-<div class="ov black" id="load" hidden><div class="card"><p class="story" style="text-align:center" id="loadp">Chargement du bureau…</p><div class="bar"><i id="loadb"></i></div><p class="meta">Les meubles et les textures sont en haute définition. Ça peut prendre un moment.</p></div></div>
+<div class="ov black" id="load" hidden><div class="card"><p class="story" style="text-align:center" id="loadp">Chargement du bureau…</p><div class="bar"><i id="loadb"></i></div><p class="meta"><span class="ld">Les meubles et les textures sont en haute définition. Ça peut prendre un moment.</span></p></div></div>
 
 <div id="office" hidden aria-label="Bureau de la brigade, en 3D, vue à la première personne">
   <canvas id="oc"></canvas>
@@ -450,6 +521,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </div>
   <div id="taskbar"><button id="startb"><svg class="ic"><use href="#i-police"/></svg>Démarrer</button><div id="tasks"></div><div id="tray"><span id="tday">Jour 1</span><span class="syncv" title="Synchronisation">0 %</span><span id="tclock">22:00</span></div></div>
 </div></div>
+
+<aside id="todo" hidden aria-label="Post-it : la routine du jour"></aside>
+<div id="threat" hidden role="alert"><b id="thT"></b><div class="thb"><i id="thB"></i></div><div id="thS"></div></div>
+<div class="uip" id="tel" hidden></div>
+<div class="uip" id="cov" hidden></div>
+<div class="uip" id="dlg" hidden></div>
 
 <div class="ov" id="sum" hidden><div class="card wide" id="sumc"></div></div>
 <div class="ov black" id="d7" hidden><div class="card" id="d7c"></div></div>
@@ -468,7 +545,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script src="js/core.js"></script>
 <script src="js/story.js"></script>
 <script src="js/office.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/mobile.js"></script>
 <script src="js/pc.js"></script>
+<script src="js/phones.js"></script>
+<script src="js/gameplay.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
